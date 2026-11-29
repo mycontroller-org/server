@@ -19,6 +19,20 @@ type RequestAccess struct {
 	Skip     bool   // if true, authorization middleware skips (auth routes already public)
 }
 
+// rbacSkipPaths are api paths (without the "api/" prefix) that authenticate on
+// their own or carry no protected resource.
+var rbacSkipPaths = map[string]struct{}{
+	"status":            {},
+	"version":           {},
+	"ws":                {},
+	"user/login":        {},
+	"user/registration": {},
+	"oauth/login":       {},
+	"oauth/token":       {},
+	"oauth/token-alexa": {},
+	"plugin/gateway":    {},
+}
+
 // MapRequest converts HTTP method + path to RBAC action/resource.
 func MapRequest(r *http.Request) RequestAccess {
 	path := r.URL.Path
@@ -34,8 +48,9 @@ func MapRequest(r *http.Request) RequestAccess {
 	// special non-restricted already handled by auth middleware
 	// /api/ws is authenticated (cookie/JWT) but not RBAC-gated: every signed-in
 	// user may hold a socket. Events are filtered per principal when sent.
-	if path == "status" || path == "version" || path == "ws" || strings.HasPrefix(path, "user/login") ||
-		strings.HasPrefix(path, "oauth/") || strings.HasPrefix(path, "plugin/gateway") {
+	// Matched exactly: a prefix would also skip RBAC for e.g. /api/user/{id} when
+	// the id starts with "login".
+	if _, ok := rbacSkipPaths[strings.TrimSuffix(path, "/")]; ok {
 		return RequestAccess{Skip: true}
 	}
 

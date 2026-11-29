@@ -329,18 +329,25 @@ func tokenRestrictionsAllowKindWide(token *svcAccountTY.ServiceAccount, action, 
 		evaluateStatements(token.Statements, action, FormatResource(kind, "*"))
 }
 
-func tokenResourceLimits(token *svcAccountTY.ServiceAccount) []string {
-	if token == nil || len(token.Statements) == 0 {
-		return nil
+// tokenResourceLimits splits the service account statements that apply to action
+// into Allow and Deny resources. Statements for other actions are ignored: a token
+// allowed to delete node:b must not see node:b rows when listing.
+func tokenResourceLimits(token *svcAccountTY.ServiceAccount, action string) (allow, deny []string) {
+	if token == nil {
+		return nil, nil
 	}
-	resources := make([]string, 0)
 	for _, st := range token.Statements {
-		if normalizeEffect(st.Effect) == policyTY.EffectDeny {
+		if !anyActionMatch(st.Actions, action) {
 			continue
 		}
-		resources = append(resources, st.Resources...)
+		switch normalizeEffect(st.Effect) {
+		case policyTY.EffectDeny:
+			deny = append(deny, st.Resources...)
+		case policyTY.EffectAllow:
+			allow = append(allow, st.Resources...)
+		}
 	}
-	return resources
+	return allow, deny
 }
 
 func restrictionsAllow(actions, resources []string, action, resource string) bool {
@@ -486,6 +493,11 @@ func (a *API) ResourceNamesForList(subject Subject, kind string) (unrestricted b
 			patterns = encodeDenyOnlyPatterns(denyPatterns)
 		}
 	} else {
+		if len(allowPatterns) == 0 {
+			// every allow was cancelled by a deny. A deny-only list would read as
+			// "everything except ..." downstream, so this must be "no rows".
+			return false, nil, nil
+		}
 		unrestricted = false
 		patterns = append([]string{}, allowPatterns...)
 		// Critical: Allow node:mysensor.* + Deny node:mysensor.1 must keep both
@@ -500,15 +512,20 @@ func (a *API) ResourceNamesForList(subject Subject, kind string) (unrestricted b
 		if err != nil {
 			return false, nil, ErrTokenNotFound
 		}
-		if tokenResources := tokenResourceLimits(token); len(tokenResources) > 0 {
-			tokenPatterns, tokenWild := tokenNamePatternsForKind(tokenResources, kind)
+		if len(token.Statements) > 0 {
+			tokenAllow, tokenDeny := tokenResourceLimits(token, policyTY.ActionList)
+			tokenDenyAll, tokenDenyNames := tokenDenyPatternsForKind(tokenDeny, kind)
+			if tokenDenyAll {
+				return false, nil, nil
+			}
+			allowPart, denyPart := splitAllowDenyPatterns(patterns)
+			tokenPatterns, tokenWild := tokenNamePatternsForKind(tokenAllow, kind)
 			if !tokenWild {
 				unrestricted = false
-				allowPart, denyPart := splitAllowDenyPatterns(patterns)
 				switch {
 				case len(tokenPatterns) == 0:
 					// token names resources, none of which reach this kind -> no rows
-					allowPart = nil
+					return false, nil, nil
 				case hasWildcard && len(allowPart) == 0:
 					// user policies allow the whole kind: token limits are the effective scope
 					allowPart = tokenPatterns
@@ -517,15 +534,43 @@ func (a *API) ResourceNamesForList(subject Subject, kind string) (unrestricted b
 				}
 				if len(allowPart) == 0 {
 					// nothing allowed: a deny-only pattern list would read as
-					// "everything except ..." downstream, so drop it too
-					denyPart = nil
+					// "everything except ..." downstream, so return no rows
+					return false, nil, nil
 				}
-				patterns = append(allowPart, denyPart...)
+			}
+			if len(tokenDenyNames) > 0 {
+				// token denies narrow the scope like policy denies do
+				unrestricted = false
+				denyPart = append(denyPart, encodeDenyOnlyPatterns(tokenDenyNames)...)
+			}
+			patterns = append(allowPart, denyPart...)
+			if unrestricted {
+				patterns = nil
 			}
 		}
 	}
 
 	return unrestricted, patterns, nil
+}
+
+// tokenDenyPatternsForKind collects the names a service account denies for kind,
+// including device-tree parents (deny gateway:gw hides node/source/field rows
+// under gw). denyAll is set for a kind-wide deny.
+func tokenDenyPatternsForKind(resources []string, kind string) (denyAll bool, patterns []string) {
+	for _, res := range resources {
+		if strings.TrimSpace(res) == "*" {
+			return true, nil
+		}
+		k, name := splitResource(res)
+		if k != kind && k != "*" && !deviceTreeCascadesTo(k, kind) {
+			continue
+		}
+		if name == "" || name == "*" {
+			return true, nil
+		}
+		patterns = append(patterns, name)
+	}
+	return false, patterns
 }
 
 // tokenNamePatternsForKind collects the name patterns a service account allows for kind.

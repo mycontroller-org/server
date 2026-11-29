@@ -71,38 +71,13 @@ func (oa *OAuthRoutes) login(w http.ResponseWriter, r *http.Request) {
 
 	// if token available, it is token based authentication
 	if userLogin.ServiceAccountToken != "" {
-		// get hashed token
-		hashedToken, err := hashed.GenerateHash(userLogin.ServiceAccountToken)
+		_userInDB, tokenID, err := authenticateServiceAccount(oa.api, userLogin.ServiceAccountToken)
 		if err != nil {
-			handlerUtils.PostErrorResponse(w, "invalid token", http.StatusUnauthorized)
-			return
-		}
-
-		// verify token
-		svcAccount, err := oa.api.ServiceAccount().GetByTokenID(hashedToken)
-		if err != nil {
-			handlerUtils.PostErrorResponse(w, "invalid token", http.StatusUnauthorized)
-			return
-		}
-
-		// verify validity
-		if !svcAccount.Enabled {
-			handlerUtils.PostErrorResponse(w, "invalid token", http.StatusUnauthorized)
-			return
-		}
-		if svcAccount.ExpiresOn.After(time.Now()) {
-			handlerUtils.PostErrorResponse(w, "invalid token", http.StatusUnauthorized)
-			return
-		}
-
-		// get user details
-		_userInDB, err := oa.api.User().GetByID(svcAccount.UserID)
-		if err != nil {
-			handlerUtils.PostErrorResponse(w, "invalid token", http.StatusUnauthorized)
+			handlerUtils.PostErrorResponse(w, err.Error(), http.StatusUnauthorized)
 			return
 		}
 		userInDB = _userInDB
-		svcAccountID = svcAccount.Token.ID
+		svcAccountID = tokenID
 	} else { // user based authentication
 		// get user details
 		_userInDB, err := oa.api.User().GetByUsername(userLogin.Username)
@@ -212,30 +187,16 @@ func (oa *OAuthRoutes) token(w http.ResponseWriter, r *http.Request) {
 	}
 
 	r.Header.Set(handlerTY.HeaderAuthorization, accessToken)
-	_, err = middleware.IsValidToken(r)
+	userInDB, svcAccountID, err := refreshPrincipal(oa.api, r)
 	if err != nil {
 		oa.logger.Info("invalid token", zap.Error(err))
 		http.Error(w, "invalid token", http.StatusUnauthorized)
 		return
 	}
 
-	userId := r.Header.Get(handlerTY.HeaderUserID)
-	if userId == "" {
-		oa.logger.Info("userId not found")
-		http.Error(w, "invalid user", http.StatusUnauthorized)
-		return
-	}
-
-	userInDB, err := oa.api.User().GetByID(userId)
-	if err != nil {
-		oa.logger.Info("user not in database", zap.Error(err))
-		http.Error(w, "invalid token", http.StatusUnauthorized)
-		return
-	}
-
 	validity := time.Hour * 24 * 7 // 7 days
 
-	refreshToken, err := middleware.CreateToken(userInDB, validity.String(), "")
+	refreshToken, err := middleware.CreateToken(userInDB, validity.String(), svcAccountID)
 	if err != nil {
 		oa.logger.Info("error on creating token", zap.Error(err))
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -259,30 +220,16 @@ func (oa *OAuthRoutes) token(w http.ResponseWriter, r *http.Request) {
 }
 
 func (oa *OAuthRoutes) tokenAlexa(w http.ResponseWriter, r *http.Request) {
-	_, err := middleware.IsValidToken(r)
+	userInDB, svcAccountID, err := refreshPrincipal(oa.api, r)
 	if err != nil {
 		oa.logger.Info("invalid token", zap.Error(err))
 		http.Error(w, "invalid token", http.StatusUnauthorized)
 		return
 	}
 
-	userId := r.Header.Get(handlerTY.HeaderUserID)
-	if userId == "" {
-		oa.logger.Info("userId not found")
-		http.Error(w, "invalid user", http.StatusUnauthorized)
-		return
-	}
-
-	userInDB, err := oa.api.User().GetByID(userId)
-	if err != nil {
-		oa.logger.Info("user not in database", zap.Error(err))
-		http.Error(w, "invalid token", http.StatusUnauthorized)
-		return
-	}
-
 	validity := time.Hour * 24 * 7 // 7 days
 
-	refreshToken, err := middleware.CreateToken(userInDB, validity.String(), "")
+	refreshToken, err := middleware.CreateToken(userInDB, validity.String(), svcAccountID)
 	if err != nil {
 		oa.logger.Info("error on creating token", zap.Error(err))
 		http.Error(w, "internal error", http.StatusInternalServerError)

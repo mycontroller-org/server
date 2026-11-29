@@ -7,7 +7,6 @@ import (
 	"github.com/gorilla/mux"
 	entityAPI "github.com/mycontroller-org/server/v2/pkg/api/entities"
 	middleware "github.com/mycontroller-org/server/v2/pkg/http_router/middleware"
-	svcAccountTY "github.com/mycontroller-org/server/v2/pkg/types/service_account"
 	userTY "github.com/mycontroller-org/server/v2/pkg/types/user"
 	handlerTY "github.com/mycontroller-org/server/v2/pkg/types/web_handler"
 	"github.com/mycontroller-org/server/v2/pkg/utils/hashed"
@@ -52,45 +51,13 @@ func (a *AuthRoutes) login(w http.ResponseWriter, r *http.Request) {
 
 	// if token available, it is token based authentication
 	if login.ServiceAccountToken != "" {
-		parsedToken, err := svcAccountTY.ParseToken(login.ServiceAccountToken)
+		_userInDB, tokenID, err := authenticateServiceAccount(a.api, login.ServiceAccountToken)
 		if err != nil {
-			handlerUtils.PostErrorResponse(w, "invalid token", http.StatusUnauthorized)
-			return
-		}
-
-		// get actual token
-		actualToken, err := a.api.ServiceAccount().GetByTokenID(parsedToken.ID)
-		if err != nil {
-			handlerUtils.PostErrorResponse(w, "invalid token", http.StatusUnauthorized)
-			return
-		}
-
-		// verify validity
-		if !actualToken.Enabled {
-			handlerUtils.PostErrorResponse(w, "invalid token", http.StatusUnauthorized)
-			return
-		}
-		if !actualToken.NeverExpire {
-			if actualToken.ExpiresOn.Before(time.Now()) {
-				handlerUtils.PostErrorResponse(w, "invalid token", http.StatusUnauthorized)
-				return
-			}
-		}
-
-		// verify token
-		if !hashed.IsValidPassword(actualToken.Token.Token, parsedToken.Token) {
-			handlerUtils.PostErrorResponse(w, "invalid token", http.StatusUnauthorized)
-			return
-		}
-
-		// get user details
-		_userInDB, err := a.api.User().GetByID(actualToken.UserID)
-		if err != nil {
-			handlerUtils.PostErrorResponse(w, "invalid token", http.StatusUnauthorized)
+			handlerUtils.PostErrorResponse(w, err.Error(), http.StatusUnauthorized)
 			return
 		}
 		userInDB = _userInDB
-		svcAccountID = parsedToken.ID
+		svcAccountID = tokenID
 	} else { // user based authentication
 		// get user details
 		_userInDB, err := a.api.User().GetByUsername(login.Username)

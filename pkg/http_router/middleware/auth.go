@@ -106,7 +106,7 @@ func MiddlewareAuthenticationVerification(next http.Handler) http.Handler {
 			// authentication required
 			if mcApiContext, err := IsValidToken(r); err == nil {
 				// verify user still active (cached) and service account still valid
-				if err := verifyPrincipalActive(mcApiContext); err != nil {
+				if err := VerifyPrincipalActive(mcApiContext); err != nil {
 					w.Header().Set("Content-Type", "application/json")
 					handlerUtils.PostErrorResponse(w, "401 Unauthorized", http.StatusUnauthorized)
 					return
@@ -149,7 +149,9 @@ func isNonRestricted(path string) bool {
 	return false
 }
 
-func verifyPrincipalActive(mc *McApiContext) error {
+// VerifyPrincipalActive checks the user behind a verified token is still enabled
+// and, for a service account token, that the account is still usable.
+func VerifyPrincipalActive(mc *McApiContext) error {
 	ac := getAccessControl()
 	if ac == nil {
 		// SetAccessControl runs before any route is served; an unwired middleware

@@ -26,3 +26,18 @@ func TestMapRequestUserProfileExact(t *testing.T) {
 		t.Fatalf("named profileX should be a user get, got %+v", named)
 	}
 }
+
+// Only the exact auth paths skip RBAC; a user id that merely starts with "login" does not.
+func TestMapRequestSkipIsExact(t *testing.T) {
+	for path, wantSkip := range map[string]bool{
+		"/api/user/login":       true,
+		"/api/oauth/token":      true,
+		"/api/user/login-admin": false,
+		"/api/oauth/other":      false,
+	} {
+		r := httptest.NewRequest(http.MethodGet, path, nil)
+		if got := MapRequest(r).Skip; got != wantSkip {
+			t.Fatalf("MapRequest(%s).Skip = %v, want %v", path, got, wantSkip)
+		}
+	}
+}

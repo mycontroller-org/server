@@ -243,6 +243,12 @@ func (a *API) Save(policy *policyTY.Policy) error {
 	}
 	policy.System = false
 
+	statements, err := NormalizeStatements(policy.Statements)
+	if err != nil {
+		return err
+	}
+	policy.Statements = statements
+
 	return a.upsert(policy)
 }
 
