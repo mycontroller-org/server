@@ -896,6 +896,8 @@ service_account_not_generated: Token van serviceaccount niet gegenereerd
 service_account_copy_title: Token van serviceaccount kopiëren
 service_account_copy_warning_msg: Dit token wordt slechts één keer getoond. Het wordt niet opgeslagen en kan niet opnieuw worden opgehaald. Sla het nu op.
 service_account_barcode_help: Scan deze code om u aan te melden met het token.
+show_barcode: "Barcode tonen"
+hide_barcode: "Barcode verbergen"
 service_account_details: Details van serviceaccount
 service_accounts: Serviceaccounts
 policies: Beleid

@@ -896,6 +896,8 @@ service_account_not_generated: Token konta usługi nie został wygenerowany
 service_account_copy_title: Kopiuj token konta usługi
 service_account_copy_warning_msg: Ten token zostanie wyświetlony tylko raz. Nie będzie przechowywany i nie będzie można go ponownie pobrać. Zapisz go teraz.
 service_account_barcode_help: "Zeskanuj ten kod, aby zalogować się tokenem."
+show_barcode: "Pokaż kod kreskowy"
+hide_barcode: "Ukryj kod kreskowy"
 service_account_details: Szczegóły konta usługi
 service_accounts: Konta usług
 policies: Polityki

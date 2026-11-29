@@ -894,6 +894,8 @@ service_account_not_generated: Service account token not generated
 service_account_copy_title: Copy Service Account Token
 service_account_copy_warning_msg: This token will only be displayed once. It will not be stored and cannot be retrieved. Please be sure to save it now.
 service_account_barcode_help: Scan this barcode to log in with the token.
+show_barcode: "Show barcode"
+hide_barcode: "Hide barcode"
 service_account_details: Service Account Details
 service_accounts: Service Accounts
 settings: Settings

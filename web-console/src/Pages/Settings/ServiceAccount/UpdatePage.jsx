@@ -1,4 +1,4 @@
-import { Alert, ClipboardCopy, Modal, ModalVariant } from "@patternfly/react-core"
+import { Alert, Button, ClipboardCopy, Modal, ModalVariant } from "@patternfly/react-core"
 import objectPath from "object-path"
 import React from "react"
 import TokenBarcode from "../../../Components/DataDisplay/TokenBarcode"
@@ -17,16 +17,23 @@ class UpdatePage extends React.Component {
     loading: false,
     showToken: false,
     token: "",
+    isTokenGenerated: false,
+    showBarcode: false,
   }
 
-  displayToken = (token) => {
-    this.setState({ showToken: true, token: token })
+  displayToken = (token, isTokenGenerated) => {
+    this.setState({ showToken: true, token: token, isTokenGenerated: isTokenGenerated, showBarcode: false })
   }
 
   hideToken = () => {
-    this.setState({ showToken: false }, () => {
+    // drop the token from state: it is shown once, only right after generation
+    this.setState({ showToken: false, token: "", isTokenGenerated: false, showBarcode: false }, () => {
       this.redirectCallBack()
     })
+  }
+
+  toggleBarcode = () => {
+    this.setState((prevState) => ({ showBarcode: !prevState.showBarcode }))
   }
 
   redirectCallBack = () => {
@@ -36,7 +43,7 @@ class UpdatePage extends React.Component {
   componentDidMount() {}
 
   render() {
-    const { loading, showToken, token } = this.state
+    const { loading, showToken, token, isTokenGenerated, showBarcode } = this.state
 
     if (loading) {
       return <Loading key="loading" />
@@ -60,19 +67,25 @@ class UpdatePage extends React.Component {
         <ClipboardCopy isReadOnly hoverTip={t("copy")} clickTip={t("copied")}>
           {token}
         </ClipboardCopy>
-        <TokenBarcode value={token} />
         <Alert
           style={{ marginTop: "10px" }}
           variant="warning"
           isInline
           title={t("service_account_copy_warning_msg")}
         />
-        <Alert
-          style={{ marginTop: "10px" }}
-          variant="info"
-          isInline
-          title={t("service_account_barcode_help")}
-        />
+        {isTokenGenerated ? (
+          <div style={{ marginTop: "10px" }}>
+            <Button variant="secondary" onClick={this.toggleBarcode}>
+              {t(showBarcode ? "hide_barcode" : "show_barcode")}
+            </Button>
+          </div>
+        ) : null}
+        {isTokenGenerated && showBarcode ? (
+          <>
+            <TokenBarcode value={token} />
+            <Alert variant="info" isInline title={t("service_account_barcode_help")} />
+          </>
+        ) : null}
       </Modal>
     )
 
@@ -89,7 +102,11 @@ class UpdatePage extends React.Component {
             cancelFn()
           } else {
             if (isNewEntry) {
-              this.displayToken(saveResponse.token ? saveResponse.token : t("service_account_not_generated"))
+              if (saveResponse.token) {
+                this.displayToken(saveResponse.token, true)
+              } else {
+                this.displayToken(t("service_account_not_generated"), false)
+              }
             } else {
               this.redirectCallBack()
             }

@@ -894,6 +894,8 @@ service_account_not_generated: സർവീസ് അക്കൗണ്ട് �
 service_account_copy_title: സർവീസ് അക്കൗണ്ട് ടോക്കൺ പകർത്തുക
 service_account_copy_warning_msg: ഈ ടോക്കൺ ഒരിക്കൽ മാത്രമേ കാണിക്കൂ. വീണ്ടും കാണാനാവില്ല. ഇപ്പോൾ സംരക്ഷിക്കുക.
 service_account_barcode_help: ടോക്കൺ ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യാൻ ഈ ബാർകോഡ് സ്കാൻ ചെയ്യുക.
+show_barcode: "ബാർകോഡ് കാണിക്കുക"
+hide_barcode: "ബാർകോഡ് മറയ്ക്കുക"
 service_account_details: സർവീസ് അക്കൗണ്ട് വിശദാംശം
 service_accounts: സർവീസ് അക്കൗണ്ട്കൾ
 settings: ക്രമീകരണങ്ങൾ

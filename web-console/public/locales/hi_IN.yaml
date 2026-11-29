@@ -894,6 +894,8 @@ service_account_not_generated: सेवा खाता टोकन उत्�
 service_account_copy_title: सेवा खाता टोकन कॉपी करें
 service_account_copy_warning_msg: यह टोकन केवल एक बार दिखाया जाएगा। इसे संग्रहीत नहीं किया जाएगा और पुनः प्राप्त नहीं किया जा सकता। कृपया अभी सहेज लें।
 service_account_barcode_help: टोकन से लॉगिन करने के लिए इस बारकोड को स्कैन करें।
+show_barcode: "बारकोड दिखाएँ"
+hide_barcode: "बारकोड छिपाएँ"
 service_account_details: सेवा खाता विवरण
 service_accounts: सेवा खाता
 settings: सेटिंग

@@ -896,6 +896,8 @@ service_account_not_generated: Токен служебной учётной за
 service_account_copy_title: Копировать токен служебной учётной записи
 service_account_copy_warning_msg: Этот токен будет показан только один раз. Он не сохраняется и не может быть получен повторно. Сохраните его сейчас.
 service_account_barcode_help: "Отсканируйте этот код, чтобы войти с токеном."
+show_barcode: "Показать штрихкод"
+hide_barcode: "Скрыть штрихкод"
 service_account_details: Сведения о служебной учётной записи
 service_accounts: Служебные учётные записи
 policies: Политики
