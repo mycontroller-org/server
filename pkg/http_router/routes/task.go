@@ -33,7 +33,7 @@ func (h *Routes) updateTask(w http.ResponseWriter, r *http.Request) {
 	entity := &taskTY.Config{}
 	err := handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 

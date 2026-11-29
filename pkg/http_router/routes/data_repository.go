@@ -31,7 +31,7 @@ func (h *Routes) updateDataRepositoryItem(w http.ResponseWriter, r *http.Request
 	entity := &dataRepositoryTY.Config{}
 	err := handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 

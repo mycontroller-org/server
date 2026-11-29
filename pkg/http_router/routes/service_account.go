@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/gorilla/mux"
-	policyAPI "github.com/mycontroller-org/server/v2/pkg/api/policy"
 	middleware "github.com/mycontroller-org/server/v2/pkg/http_router/middleware"
 	types "github.com/mycontroller-org/server/v2/pkg/types"
 	policyTY "github.com/mycontroller-org/server/v2/pkg/types/policy"
@@ -45,7 +44,7 @@ func (h *Routes) canManageOtherUsers(r *http.Request) bool {
 func (h *Routes) lookupUser(ref string) (*userTY.User, error) {
 	ref = strings.TrimSpace(ref)
 	if ref == "" {
-		return nil, errors.New("user not found")
+		return nil, handlerUtils.BadRequest(errors.New("user not found"))
 	}
 	if user, err := h.api.User().GetByID(ref); err == nil && user.ID != "" {
 		return &user, nil
@@ -53,7 +52,7 @@ func (h *Routes) lookupUser(ref string) (*userTY.User, error) {
 	if user, err := h.api.User().GetByUsername(ref); err == nil && user.ID != "" {
 		return &user, nil
 	}
-	return nil, errors.New("user not found")
+	return nil, handlerUtils.BadRequest(errors.New("user not found"))
 }
 
 // errNotAccountOwner is returned when the caller may not act on another user's accounts.
@@ -66,16 +65,16 @@ var errNotAccountOwner = errors.New("not allowed to manage service accounts of a
 func (h *Routes) authorizeAccountOwner(r *http.Request, owner *userTY.User) error {
 	subject, err := middleware.SubjectFromRequest(r)
 	if err != nil {
-		return err
+		return unauthenticated(err)
 	}
 	if owner.ID == subject.UserID {
 		return nil
 	}
 	if !h.canManageOtherUsers(r) {
-		return errNotAccountOwner
+		return handlerUtils.Forbidden(errNotAccountOwner)
 	}
 	if err := h.api.Policy().AuthorizeManageUser(subject, owner); err != nil {
-		return fmt.Errorf("%w: %s", errNotAccountOwner, err.Error())
+		return handlerUtils.Forbidden(fmt.Errorf("%w: %s", errNotAccountOwner, err.Error()))
 	}
 	return nil
 }
@@ -120,16 +119,18 @@ func (h *Routes) listServiceAccount(w http.ResponseWriter, r *http.Request) {
 func (h *Routes) getServiceAccount(w http.ResponseWriter, r *http.Request) {
 	token, err := h.loadServiceAccount(r, mux.Vars(r)["id"])
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusNotFound)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 	handlerUtils.PostSuccessResponse(w, token)
 }
 
 // loadServiceAccount loads an account if the caller owns it or can manage users.
+// An account the caller may not see is reported as not found (404), so its
+// existence is not revealed.
 func (h *Routes) loadServiceAccount(r *http.Request, id string) (*svcAccountTY.ServiceAccount, error) {
 	if id == "" {
-		return nil, errors.New("id should not be an empty")
+		return nil, handlerUtils.BadRequest(errors.New("id should not be an empty"))
 	}
 	token, err := h.api.ServiceAccount().GetByID(id)
 	if err != nil {
@@ -137,12 +138,15 @@ func (h *Routes) loadServiceAccount(r *http.Request, id string) (*svcAccountTY.S
 	}
 	if token.UserID != middleware.GetUserID(r) {
 		owner, err := h.api.User().GetByID(token.UserID)
-		if err != nil {
+		if errors.Is(err, storageTY.ErrNoDocuments) {
 			// orphaned account: only someone who may manage every user touches it
 			owner = userTY.User{ID: token.UserID}
+		} else if err != nil {
+			// any other lookup failure must not weaken the owner check
+			return nil, err
 		}
 		if err := h.authorizeAccountOwner(r, &owner); err != nil {
-			return nil, errors.New("service account not found")
+			return nil, handlerUtils.NotFound(errors.New("service account not found"))
 		}
 	}
 	return &token, nil
@@ -152,13 +156,13 @@ func (h *Routes) updateServiceAccount(w http.ResponseWriter, r *http.Request) {
 	entity := &svcAccountTY.ServiceAccount{}
 	err := handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 
 	existing, err := h.loadServiceAccount(r, entity.ID)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusNotFound)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 	// owner is immutable
@@ -170,7 +174,7 @@ func (h *Routes) updateServiceAccount(w http.ResponseWriter, r *http.Request) {
 
 	err = h.api.ServiceAccount().Save(entity)
 	if err != nil {
-		http.Error(w, err.Error(), serviceAccountErrorStatus(err))
+		handlerUtils.WriteError(w, statementError(err))
 		return
 	}
 }
@@ -179,17 +183,13 @@ func (h *Routes) createServiceAccount(w http.ResponseWriter, r *http.Request) {
 	entity := &svcAccountTY.ServiceAccount{}
 	err := handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 
 	owner, err := h.resolveOwner(r, entity.UserID, entity.Username)
 	if err != nil {
-		status := http.StatusBadRequest
-		if errors.Is(err, errNotAccountOwner) {
-			status = http.StatusForbidden
-		}
-		http.Error(w, err.Error(), status)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 	entity.UserID = owner.ID
@@ -197,18 +197,11 @@ func (h *Routes) createServiceAccount(w http.ResponseWriter, r *http.Request) {
 
 	generatedToken, err := h.api.ServiceAccount().Create(entity)
 	if err != nil {
-		http.Error(w, err.Error(), serviceAccountErrorStatus(err))
+		handlerUtils.WriteError(w, statementError(err))
 		return
 	}
 
 	handlerUtils.PostSuccessResponse(w, generatedToken)
-}
-
-func serviceAccountErrorStatus(err error) int {
-	if errors.Is(err, policyAPI.ErrInvalidStatement) {
-		return http.StatusBadRequest
-	}
-	return http.StatusInternalServerError
 }
 
 func (h *Routes) enableServiceAccount(w http.ResponseWriter, r *http.Request) {
@@ -223,7 +216,7 @@ func (h *Routes) setServiceAccountsEnabled(w http.ResponseWriter, r *http.Reques
 	IDs := []string{}
 	updateFn := func(f []storageTY.Filter, p *storageTY.Pagination, d []byte) (interface{}, error) {
 		if len(IDs) == 0 {
-			return nil, errors.New("supply id(s)")
+			return nil, handlerUtils.BadRequest(errors.New("supply id(s)"))
 		}
 		for _, id := range IDs {
 			if _, err := h.loadServiceAccount(r, id); err != nil {
@@ -251,7 +244,7 @@ func (h *Routes) deleteServiceAccount(w http.ResponseWriter, r *http.Request) {
 	IDs := []string{}
 	updateFn := func(f []storageTY.Filter, p *storageTY.Pagination, d []byte) (interface{}, error) {
 		if len(IDs) == 0 {
-			return nil, errors.New("supply id(s)")
+			return nil, handlerUtils.BadRequest(errors.New("supply id(s)"))
 		}
 		for _, id := range IDs {
 			if _, err := h.loadServiceAccount(r, id); err != nil {

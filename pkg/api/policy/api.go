@@ -283,9 +283,12 @@ func (a *API) upsert(policy *policyTY.Policy) error {
 // unresolvable policy id, and a user whose list becomes empty loses all access.
 func (a *API) Delete(IDs []string) (int64, error) {
 	for _, id := range IDs {
+		if IsBuiltInPolicyID(id) {
+			return 0, fmt.Errorf("%w: %s", ErrSystemPolicyDelete, id)
+		}
 		p, err := a.loadPolicyFromStorage(id)
 		if err == nil && p.System {
-			return 0, fmt.Errorf("cannot delete system policy: %s", id)
+			return 0, fmt.Errorf("%w: %s", ErrSystemPolicyDelete, id)
 		}
 	}
 
@@ -301,7 +304,7 @@ func (a *API) Delete(IDs []string) (int64, error) {
 			}
 		}
 		if len(attached) > 0 {
-			return 0, fmt.Errorf("policy %s is attached to user(s): %s", id, strings.Join(attached, ", "))
+			return 0, fmt.Errorf("%w: %s is attached to user(s): %s", ErrPolicyInUse, id, strings.Join(attached, ", "))
 		}
 	}
 
@@ -371,7 +374,7 @@ func (a *API) ValidatePoliciesExist(ids []string) error {
 		if _, err := a.cache.GetPolicy(id); err != nil {
 			// try storage
 			if _, err2 := a.loadPolicyFromStorage(id); err2 != nil {
-				return fmt.Errorf("policy not found: %s", id)
+				return fmt.Errorf("%w: %s", ErrPolicyNotFound, id)
 			}
 		}
 	}
@@ -380,6 +383,9 @@ func (a *API) ValidatePoliciesExist(ids []string) error {
 
 var (
 	ErrNotFound              = errors.New("not found")
+	ErrPolicyNotFound        = errors.New("policy not found")
+	ErrSystemPolicyDelete    = errors.New("cannot delete system policy")
+	ErrPolicyInUse           = errors.New("policy in use")
 	ErrSystemPolicyImmutable = errors.New("cannot modify system policy")
 	ErrSystemFlagNotAllowed  = errors.New("system flag is not allowed on custom policies")
 )

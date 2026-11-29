@@ -19,6 +19,13 @@ import (
 	"go.uber.org/zap"
 )
 
+var (
+	// ErrUsernameExists is returned when another account already uses the username.
+	ErrUsernameExists = errors.New("username already exists")
+	// ErrInvalidUser is returned for a user payload that fails validation.
+	ErrInvalidUser = errors.New("invalid request")
+)
+
 type UserAPI struct {
 	ctx     context.Context
 	logger  *zap.Logger
@@ -118,7 +125,7 @@ func (u *UserAPI) Save(user *userTY.User) error {
 	if user.Username != "" {
 		other, err := u.GetByUsername(user.Username)
 		if err == nil && other.ID != "" && other.ID != user.ID {
-			return fmt.Errorf("username already exists: %s", user.Username)
+			return fmt.Errorf("%w: %s", ErrUsernameExists, user.Username)
 		}
 		if err != nil && !errors.Is(err, storageTY.ErrNoDocuments) {
 			return err
@@ -173,10 +180,10 @@ func (u *UserAPI) deleteServiceAccounts(userIDs []string) error {
 // Create creates a new user with plain password and optional policies.
 func (u *UserAPI) Create(user *userTY.User, plainPassword string) error {
 	if user.Username == "" {
-		return errors.New("username can not be empty")
+		return fmt.Errorf("%w: username can not be empty", ErrInvalidUser)
 	}
 	if plainPassword == "" {
-		return errors.New("password can not be empty")
+		return fmt.Errorf("%w: password can not be empty", ErrInvalidUser)
 	}
 	hashedPassword, err := hashed.GenerateHash(plainPassword)
 	if err != nil {
@@ -193,7 +200,7 @@ func (u *UserAPI) Create(user *userTY.User, plainPassword string) error {
 // SaveAdmin updates user including enabled flag and policies (admin path).
 func (u *UserAPI) SaveAdmin(update *userTY.UserAdminUpdate) error {
 	if update.ID == "" {
-		return errors.New("user id can not be empty")
+		return fmt.Errorf("%w: user id can not be empty", ErrInvalidUser)
 	}
 	user, err := u.GetByID(update.ID)
 	if err != nil {
@@ -228,7 +235,7 @@ func (u *UserAPI) SaveAdmin(update *userTY.UserAdminUpdate) error {
 // UpdateProfile updates the user profile
 func (u *UserAPI) UpdateProfile(userData *userTY.UserProfileUpdate) error {
 	if userData.ID == "" {
-		return errors.New("user id can not be empty")
+		return fmt.Errorf("%w: user id can not be empty", ErrInvalidUser)
 	}
 	user, err := u.GetByID(userData.ID)
 	if err != nil {
@@ -236,7 +243,7 @@ func (u *UserAPI) UpdateProfile(userData *userTY.UserProfileUpdate) error {
 	}
 
 	if userData.CurrentPassword == "" || !hashed.IsValidPassword(user.Password, userData.CurrentPassword) {
-		return errors.New("invalid current password")
+		return fmt.Errorf("%w: invalid current password", ErrInvalidUser)
 	}
 
 	newPassword := strings.TrimSpace(userData.NewPassword)
@@ -244,7 +251,7 @@ func (u *UserAPI) UpdateProfile(userData *userTY.UserProfileUpdate) error {
 
 	if newPassword != "" {
 		if newPassword != userData.ConfirmPassword {
-			return errors.New("new password and confirm password are not matching")
+			return fmt.Errorf("%w: new password and confirm password are not matching", ErrInvalidUser)
 		}
 		hashedNewPassword, err := hashed.GenerateHash(newPassword)
 		if err != nil {

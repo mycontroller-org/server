@@ -39,7 +39,7 @@ func (h *Routes) getSettings(key string, w http.ResponseWriter, r *http.Request)
 
 	data, err := h.api.Settings().GetByID(key)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 
@@ -55,7 +55,7 @@ func (h *Routes) updateSettings(w http.ResponseWriter, r *http.Request) {
 	entity := &settingsTY.Settings{}
 	err := handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 

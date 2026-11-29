@@ -32,7 +32,7 @@ func (h *Routes) updateVirtualDevice(w http.ResponseWriter, r *http.Request) {
 	entity := &vdTY.VirtualDevice{}
 	err := handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 

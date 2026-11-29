@@ -57,7 +57,7 @@ func (h *Routes) getUser(w http.ResponseWriter, r *http.Request) {
 	}
 	user, err := h.api.User().GetByID(id)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 	// never expose the password hash over the api
@@ -69,7 +69,7 @@ func (h *Routes) updateUser(w http.ResponseWriter, r *http.Request) {
 	entity := &userTY.UserAdminUpdate{}
 	err := handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 	if entity.ID != "" && entity.Enabled != nil && !*entity.Enabled && entity.ID == middleware.GetUserID(r) {
@@ -105,36 +105,36 @@ func (h *Routes) updateUser(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err := pac.AuthorizePolicyGrant(subject, policies); err != nil {
-			http.Error(w, err.Error(), http.StatusForbidden)
+			handlerUtils.WriteError(w, accessError(err))
 			return
 		}
 		// hash via SaveAdmin path - create then set password
 		if err := h.createUserWithPassword(user, entity.Password); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			handlerUtils.WriteError(w, userAPIError(err))
 			return
 		}
 		return
 	}
 	existing, err := h.api.User().GetByID(entity.ID)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 	if err := pac.AuthorizeManageUser(subject, &existing); err != nil {
-		http.Error(w, err.Error(), http.StatusForbidden)
+		handlerUtils.WriteError(w, accessError(err))
 		return
 	}
 	// policies already on the account are not re-checked: you may keep (or drop)
 	// your own policies even when a deny stops you from handing them to others
 	if entity.Policies != nil {
 		if err := pac.AuthorizePolicyGrant(subject, addedPolicies(existing.Policies, entity.Policies)); err != nil {
-			http.Error(w, err.Error(), http.StatusForbidden)
+			handlerUtils.WriteError(w, accessError(err))
 			return
 		}
 	}
 	err = h.api.User().SaveAdmin(entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, userAPIError(err))
 		return
 	}
 }
@@ -158,22 +158,26 @@ func (h *Routes) deleteUsers(w http.ResponseWriter, r *http.Request) {
 	IDs := make([]string, 0)
 	updateFn := func(f []storageTY.Filter, p *storageTY.Pagination, d []byte) (interface{}, error) {
 		if len(IDs) == 0 {
-			return nil, errors.New("supply id(s)")
+			return nil, handlerUtils.BadRequest(errors.New("supply id(s)"))
 		}
 		subject, err := middleware.SubjectFromRequest(r)
 		if err != nil {
-			return nil, err
+			return nil, unauthenticated(err)
 		}
 		for _, id := range IDs {
 			if id == subject.UserID {
-				return nil, errors.New("cannot delete the current user")
+				return nil, handlerUtils.BadRequest(errors.New("cannot delete the current user"))
 			}
 			user, err := h.api.User().GetByID(id)
-			if err != nil {
+			if errors.Is(err, storageTY.ErrNoDocuments) {
 				continue // nothing to delete
 			}
-			if err := h.api.Policy().AuthorizeManageUser(subject, &user); err != nil {
+			if err != nil {
+				// any other lookup failure must not skip the authorization check
 				return nil, err
+			}
+			if err := h.api.Policy().AuthorizeManageUser(subject, &user); err != nil {
+				return nil, accessError(err)
 			}
 		}
 		count, err := h.api.User().Delete(IDs)

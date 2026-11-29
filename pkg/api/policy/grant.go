@@ -59,7 +59,7 @@ func (a *API) AuthorizePolicyGrant(subject Subject, policyIDs []string) error {
 	for _, id := range policyIDs {
 		p, err := a.cache.GetPolicy(id)
 		if err != nil {
-			return fmt.Errorf("policy not found: %s", id)
+			return fmt.Errorf("%w: %s", ErrPolicyNotFound, id)
 		}
 		if err := a.AuthorizeStatementsGrant(subject, p.Statements); err != nil {
 			return fmt.Errorf("policy %s: %w", id, err)

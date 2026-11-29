@@ -33,7 +33,7 @@ func (h *Routes) updateFirmware(w http.ResponseWriter, r *http.Request) {
 	entity := &fwTY.Firmware{}
 	err := handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 
