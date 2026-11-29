@@ -3,6 +3,7 @@ package policy
 import (
 	"testing"
 
+	fieldTY "github.com/mycontroller-org/server/v2/pkg/types/field"
 	policyTY "github.com/mycontroller-org/server/v2/pkg/types/policy"
 	svcAccountTY "github.com/mycontroller-org/server/v2/pkg/types/service_account"
 	userTY "github.com/mycontroller-org/server/v2/pkg/types/user"
@@ -162,4 +163,76 @@ func TestResourceNamesForList_TokenEmptiesScopeDropsDenyOnly(t *testing.T) {
 	if len(allow) != 0 || len(deny) != 0 {
 		t.Fatalf("expected empty scope, got allow=%v deny=%v", allow, deny)
 	}
+}
+
+// A deny cancelling every allow must give no rows, not "everything except the deny".
+func TestResourceNamesForList_CancelledAllowListsNothing(t *testing.T) {
+	a := mockAPIWithPolicy(t, "u1", policyTY.Policy{ID: "p1", Statements: []policyTY.Statement{
+		{Effect: policyTY.EffectAllow, Actions: []string{"*"}, Resources: []string{"node:gw.n1"}},
+		{Effect: policyTY.EffectDeny, Actions: []string{"*"}, Resources: []string{"node:gw.*"}},
+	}})
+	unrestricted, patterns, err := a.ResourceNamesForList(Subject{UserID: "u1"}, policyTY.ResourceNode)
+	if err != nil {
+		t.Fatalf("ResourceNamesForList: %v", err)
+	}
+	if unrestricted || len(patterns) != 0 {
+		t.Fatalf("expected no rows, got unrestricted=%v patterns=%v", unrestricted, patterns)
+	}
+}
+
+// Service account deny statements must hide rows, like policy denies do.
+func TestResourceNamesForList_TokenDenyExcludesRows(t *testing.T) {
+	userPolicy := policyTY.Policy{ID: "p1", Statements: []policyTY.Statement{
+		{Effect: policyTY.EffectAllow, Actions: []string{"*"}, Resources: []string{"*"}},
+	}}
+	a := tokenScopeAPI(t, userPolicy, []string{"*"})
+	tok, _ := a.cache.GetToken("t1")
+	tok.Statements = append(tok.Statements, policyTY.Statement{
+		Effect: policyTY.EffectDeny, Actions: []string{"*"}, Resources: []string{"gateway:secret"},
+	})
+	a.cache.PutToken(tok)
+
+	unrestricted, patterns, err := a.ResourceNamesForList(Subject{UserID: "u1", ServiceAccountID: "t1"}, policyTY.ResourceField)
+	if err != nil {
+		t.Fatalf("ResourceNamesForList: %v", err)
+	}
+	if unrestricted {
+		t.Fatal("token deny must restrict the list")
+	}
+	allowPart, denyPart := splitAllowDenyPatterns(patterns)
+	if len(allowPart) != 0 || len(denyPart) != 1 || denyPart[0] != "!secret" {
+		t.Fatalf("got allow=%v deny=%v, want deny=[!secret]", allowPart, denyPart)
+	}
+	if ItemAllowedForList(policyTY.ResourceField, patterns, fieldItem("secret", "n", "s", "f")) {
+		t.Fatal("field under the denied gateway must be hidden")
+	}
+	if !ItemAllowedForList(policyTY.ResourceField, patterns, fieldItem("gw", "n", "s", "f")) {
+		t.Fatal("field under another gateway must stay visible")
+	}
+}
+
+// Token allows for other actions must not widen what the token may list.
+func TestResourceNamesForList_TokenScopedByAction(t *testing.T) {
+	userPolicy := policyTY.Policy{ID: "p1", Statements: []policyTY.Statement{
+		{Effect: policyTY.EffectAllow, Actions: []string{"*"}, Resources: []string{"*"}},
+	}}
+	a := tokenScopeAPI(t, userPolicy, []string{"node:gw.a"})
+	tok, _ := a.cache.GetToken("t1")
+	tok.Statements = []policyTY.Statement{
+		{Effect: policyTY.EffectAllow, Actions: []string{"list"}, Resources: []string{"node:gw.a"}},
+		{Effect: policyTY.EffectAllow, Actions: []string{"delete"}, Resources: []string{"node:gw.b"}},
+	}
+	a.cache.PutToken(tok)
+
+	_, patterns, err := a.ResourceNamesForList(Subject{UserID: "u1", ServiceAccountID: "t1"}, policyTY.ResourceNode)
+	if err != nil {
+		t.Fatalf("ResourceNamesForList: %v", err)
+	}
+	if len(patterns) != 1 || patterns[0] != "gw.a" {
+		t.Fatalf("got %v, want [gw.a]", patterns)
+	}
+}
+
+func fieldItem(gatewayID, nodeID, sourceID, fieldID string) fieldTY.Field {
+	return fieldTY.Field{GatewayID: gatewayID, NodeID: nodeID, SourceID: sourceID, FieldID: fieldID}
 }

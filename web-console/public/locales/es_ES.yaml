@@ -894,6 +894,8 @@ service_account_not_generated: Token de cuenta de servicio no generado
 service_account_copy_title: Copiar token de cuenta de servicio
 service_account_copy_warning_msg: Este token solo se mostrará una vez. No se almacenará y no se podrá recuperar. Guárdelo ahora.
 service_account_barcode_help: Escanee este código para iniciar sesión con el token.
+show_barcode: "Mostrar código de barras"
+hide_barcode: "Ocultar código de barras"
 service_account_details: Detalles de la cuenta de servicio
 service_accounts: Cuentas de servicio
 settings: Ajustes

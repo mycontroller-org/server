@@ -894,6 +894,8 @@ service_account_not_generated: ಸೇವಾ ಖಾತೆ ಟೋಕನ್ ರಚ�
 service_account_copy_title: ಸೇವಾ ಖಾತೆ ಟೋಕನ್ ನಕಲಿಸಿ
 service_account_copy_warning_msg: ಈ ಟೋಕನ್ ಒಮ್ಮೆ ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತದೆ. ಮತ್ತೆ ನೋಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ಈಗಲೇ ಉಳಿಸಿ.
 service_account_barcode_help: ಟೋಕನ್ ಮೂಲಕ ಲಾಗಿನ್ ಮಾಡಲು ಈ ಬಾರ್‌ಕೋಡ್ ಅನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.
+show_barcode: "ಬಾರ್‌ಕೋಡ್ ತೋರಿಸಿ"
+hide_barcode: "ಬಾರ್‌ಕೋಡ್ ಮರೆಮಾಡಿ"
 service_account_details: ಸೇವಾ ಖಾತೆ ವಿವರ
 service_accounts: ಸೇವಾ ಖಾತೆಗಳು
 settings: ಸೆಟ್ಟಿಂಗ್‌ಗಳು

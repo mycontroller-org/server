@@ -896,6 +896,8 @@ service_account_not_generated: Dienstkonto-Token nicht erzeugt
 service_account_copy_title: Dienstkonto-Token kopieren
 service_account_copy_warning_msg: Dieses Token wird nur einmal angezeigt. Es wird nicht gespeichert und kann nicht erneut abgerufen werden. Bitte jetzt sichern.
 service_account_barcode_help: "Scannen Sie diesen Code, um sich mit dem Token anzumelden."
+show_barcode: "Barcode anzeigen"
+hide_barcode: "Barcode ausblenden"
 service_account_details: Dienstkontodetails
 service_accounts: Dienstkonten
 policies: Richtlinien

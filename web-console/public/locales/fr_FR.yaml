@@ -894,6 +894,8 @@ service_account_not_generated: Jeton du compte de service non généré
 service_account_copy_title: Copier le jeton du compte de service
 service_account_copy_warning_msg: Ce jeton ne s'affichera qu'une seule fois. Il ne sera pas stocké et ne pourra pas être récupéré. Veuillez l'enregistrer maintenant.
 service_account_barcode_help: Scannez ce code-barres pour vous connecter avec le jeton.
+show_barcode: "Afficher le code-barres"
+hide_barcode: "Masquer le code-barres"
 service_account_details: Détails du compte de service
 service_accounts: Comptes de service
 settings: Paramètres

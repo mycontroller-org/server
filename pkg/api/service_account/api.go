@@ -90,16 +90,19 @@ func (st *ServiceAccountAPI) Save(token *svcAccountTY.ServiceAccount) error {
 		if err != nil {
 			return fmt.Errorf("unable to get service account with id:%s, error:%s", token.ID, err.Error())
 		}
-		// user tie-up is immutable
+		// user tie-up, token and creation time are immutable
 		token.UserID = oldToken.UserID
 		token.Token = oldToken.Token
+		token.CreatedOn = oldToken.CreatedOn
 	}
 	if token.UserID == "" {
 		return errors.New("user id can not be empty")
 	}
-	if token.Statements == nil {
-		token.Statements = []policyTY.Statement{}
+	statements, err := policyAPI.NormalizeStatements(token.Statements)
+	if err != nil {
+		return err
 	}
+	token.Statements = statements
 	if token.NeverExpire {
 		token.ExpiresOn = dateTimeTY.CustomDate{}
 	}
@@ -118,14 +121,24 @@ func (st *ServiceAccountAPI) Save(token *svcAccountTY.ServiceAccount) error {
 // Delete items
 func (st *ServiceAccountAPI) Delete(IDs []string) (int64, error) {
 	// load account token ids for cache invalidation
-	pac := policyAPI.New(st.ctx, st.logger, st.storage)
+	tokenIDs := make(map[string]string, len(IDs))
 	for _, id := range IDs {
 		if t, err := st.GetByID(id); err == nil {
-			pac.NotifyTokenDeleted(t.ID, t.Token.ID)
+			tokenIDs[t.ID] = t.Token.ID
 		}
 	}
 	filters := []storageTY.Filter{{Key: types.KeyID, Operator: storageTY.OperatorIn, Value: IDs}}
-	return st.storage.Delete(types.EntityServiceAccount, filters)
+	n, err := st.storage.Delete(types.EntityServiceAccount, filters)
+	if err != nil {
+		return n, err
+	}
+	// invalidate only once the rows are gone: a request arriving in between would
+	// otherwise reload the account into the cache and keep the token usable
+	pac := policyAPI.New(st.ctx, st.logger, st.storage)
+	for entityID, tokenID := range tokenIDs {
+		pac.NotifyTokenDeleted(entityID, tokenID)
+	}
+	return n, nil
 }
 
 // creates new service account
@@ -141,11 +154,13 @@ func (st *ServiceAccountAPI) Create(newToken *svcAccountTY.ServiceAccount) (*svc
 		return nil, fmt.Errorf("error on generating hash:%s", err.Error())
 	}
 
+	statements, err := policyAPI.NormalizeStatements(newToken.Statements)
+	if err != nil {
+		return nil, err
+	}
+	newToken.Statements = statements
 	newToken.Token = svcAccountTY.Token{ID: generatedToken.ID, Token: hashedToken}
 	newToken.CreatedOn = time.Now()
-	if newToken.Statements == nil {
-		newToken.Statements = []policyTY.Statement{}
-	}
 	if newToken.NeverExpire {
 		newToken.ExpiresOn = dateTimeTY.CustomDate{}
 	}
@@ -177,6 +192,9 @@ func (st *ServiceAccountAPI) Import(data interface{}) error {
 	}
 	if input.ID == "" {
 		input.ID = utils.RandUUID()
+	}
+	if input.Statements == nil {
+		input.Statements = []policyTY.Statement{}
 	}
 
 	filters := []storageTY.Filter{
@@ -215,10 +233,13 @@ func (st *ServiceAccountAPI) setEnabled(ids []string, enabled bool) error {
 		if account.Enabled == enabled {
 			continue
 		}
+		// write directly: disabling a token must never fail on statement validation
 		account.Enabled = enabled
-		if err := st.Save(&account); err != nil {
+		filters := []storageTY.Filter{{Key: types.KeyID, Value: account.ID}}
+		if err := st.storage.Upsert(types.EntityServiceAccount, &account, filters); err != nil {
 			return err
 		}
+		st.notifyCache(&account)
 	}
 	return nil
 }

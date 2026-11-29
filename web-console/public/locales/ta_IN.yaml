@@ -896,6 +896,8 @@ service_account_not_generated: சேவைக் கணக்கு டோக�
 service_account_copy_title: சேவைக் கணக்கு டோக்கனை நகலெடு
 service_account_copy_warning_msg: "இந்த டோக்கன் ஒருமுறை மட்டுமே காட்டப்படும். மீண்டும் பார்க்க முடியாது. உடனே சேமிக்கவும்."
 service_account_barcode_help: டோக்கன் மூலம் உள்நுழைவு செய்ய இந்த பார்கோடை ஸ்கேன் செய்யுங்கள்.
+show_barcode: "பார்கோடைக் காட்டு"
+hide_barcode: "பார்கோடை மறை"
 service_account_details: சேவைக் கணக்கு விவரம்
 service_accounts: சேவைக் கணக்குகள்
 policies: கொள்கைகள்

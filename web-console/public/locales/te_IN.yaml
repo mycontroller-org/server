@@ -894,6 +894,8 @@ service_account_not_generated: సర్వీస్ అకౌంట్ టో�
 service_account_copy_title: సర్వీస్ అకౌంట్ టోకెన్ను కాపీ చేయి
 service_account_copy_warning_msg: ఈ టోకెన్ ఒక్కసారి మాత్రమే చూపబడుతుంది. మళ్లీ చూడలేరు. ఇప్పుడే భద్రపరచండి.
 service_account_barcode_help: టోకెన్తో లాగిన్ అవ్వడానికి ఈ బార్‌కోడ్ను స్కాన్ చేయండి.
+show_barcode: "బార్‌కోడ్ చూపించు"
+hide_barcode: "బార్‌కోడ్ దాచు"
 service_account_details: సర్వీస్ అకౌంట్ వివరం
 service_accounts: సర్వీస్ అకౌంట్లు
 settings: సెట్టింగ్‌లు

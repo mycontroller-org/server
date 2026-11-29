@@ -896,6 +896,8 @@ service_account_not_generated: 尚未生成服务账号令牌
 service_account_copy_title: 复制服务账号令牌
 service_account_copy_warning_msg: 此令牌仅显示一次。系统不会保存该令牌，之后也无法再次查看。请立即妥善保存。
 service_account_barcode_help: 扫描此条码即可使用令牌登录。
+show_barcode: "显示条码"
+hide_barcode: "隐藏条码"
 service_account_details: 服务账号详情
 service_accounts: 服务账号
 policies: 策略

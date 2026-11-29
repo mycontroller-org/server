@@ -896,6 +896,8 @@ service_account_not_generated: אסימון חשבון השירות לא נוצ�
 service_account_copy_title: העתק אסימון חשבון שירות
 service_account_copy_warning_msg: אסימון זה יוצג פעם אחת בלבד. הוא לא יישמר ולא ניתן לאחזר אותו. שמור אותו עכשיו.
 service_account_barcode_help: סרוק ברקוד זה כדי להתחבר עם האסימון.
+show_barcode: "הצג ברקוד"
+hide_barcode: "הסתר ברקוד"
 service_account_details: פרטי חשבון שירות
 service_accounts: חשבונות שירות
 policies: מדיניות

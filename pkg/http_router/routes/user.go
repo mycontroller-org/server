@@ -6,8 +6,10 @@ import (
 	"strings"
 
 	"github.com/gorilla/mux"
+	userAPI "github.com/mycontroller-org/server/v2/pkg/api/user"
 	middleware "github.com/mycontroller-org/server/v2/pkg/http_router/middleware"
 	userTY "github.com/mycontroller-org/server/v2/pkg/types/user"
+	"github.com/mycontroller-org/server/v2/pkg/utils"
 	handlerUtils "github.com/mycontroller-org/server/v2/pkg/utils/http_handler"
 	storageTY "github.com/mycontroller-org/server/v2/plugin/database/storage/types"
 )
@@ -74,22 +76,36 @@ func (h *Routes) updateUser(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "cannot disable the current user", http.StatusBadRequest)
 		return
 	}
+	subject, err := middleware.SubjectFromRequest(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusUnauthorized)
+		return
+	}
+	pac := h.api.Policy()
 	if entity.ID == "" {
 		// create new user from admin update payload
 		enabled := true
 		if entity.Enabled != nil {
 			enabled = *entity.Enabled
 		}
+		policies := entity.Policies
+		if len(policies) == 0 {
+			policies = userAPI.DefaultPolicies()
+		}
 		user := &userTY.User{
 			Username: entity.Username,
 			Email:    entity.Email,
 			FullName: entity.FullName,
 			Enabled:  enabled,
-			Policies: entity.Policies,
+			Policies: policies,
 			Labels:   entity.Labels,
 		}
 		if entity.Password == "" {
 			http.Error(w, "password required for new user", http.StatusBadRequest)
+			return
+		}
+		if err := pac.AuthorizePolicyGrant(subject, policies); err != nil {
+			http.Error(w, err.Error(), http.StatusForbidden)
 			return
 		}
 		// hash via SaveAdmin path - create then set password
@@ -99,11 +115,39 @@ func (h *Routes) updateUser(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	existing, err := h.api.User().GetByID(entity.ID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	if err := pac.AuthorizeManageUser(subject, &existing); err != nil {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+	// policies already on the account are not re-checked: you may keep (or drop)
+	// your own policies even when a deny stops you from handing them to others
+	if entity.Policies != nil {
+		if err := pac.AuthorizePolicyGrant(subject, addedPolicies(existing.Policies, entity.Policies)); err != nil {
+			http.Error(w, err.Error(), http.StatusForbidden)
+			return
+		}
+	}
 	err = h.api.User().SaveAdmin(entity)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+}
+
+// addedPolicies returns the ids in next that are not in current.
+func addedPolicies(current, next []string) []string {
+	added := make([]string, 0)
+	for _, id := range next {
+		if !utils.ContainsString(current, id) && !utils.ContainsString(added, id) {
+			added = append(added, id)
+		}
+	}
+	return added
 }
 
 func (h *Routes) createUserWithPassword(user *userTY.User, plainPassword string) error {
@@ -116,10 +160,20 @@ func (h *Routes) deleteUsers(w http.ResponseWriter, r *http.Request) {
 		if len(IDs) == 0 {
 			return nil, errors.New("supply id(s)")
 		}
-		callerID := middleware.GetUserID(r)
+		subject, err := middleware.SubjectFromRequest(r)
+		if err != nil {
+			return nil, err
+		}
 		for _, id := range IDs {
-			if id == callerID {
+			if id == subject.UserID {
 				return nil, errors.New("cannot delete the current user")
+			}
+			user, err := h.api.User().GetByID(id)
+			if err != nil {
+				continue // nothing to delete
+			}
+			if err := h.api.Policy().AuthorizeManageUser(subject, &user); err != nil {
+				return nil, err
 			}
 		}
 		count, err := h.api.User().Delete(IDs)

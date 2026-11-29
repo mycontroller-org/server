@@ -8,8 +8,10 @@ import (
 	"time"
 
 	policyAPI "github.com/mycontroller-org/server/v2/pkg/api/policy"
+	svcAccountAPI "github.com/mycontroller-org/server/v2/pkg/api/service_account"
 	types "github.com/mycontroller-org/server/v2/pkg/types"
 	policyTY "github.com/mycontroller-org/server/v2/pkg/types/policy"
+	svcAccountTY "github.com/mycontroller-org/server/v2/pkg/types/service_account"
 	userTY "github.com/mycontroller-org/server/v2/pkg/types/user"
 	"github.com/mycontroller-org/server/v2/pkg/utils"
 	"github.com/mycontroller-org/server/v2/pkg/utils/hashed"
@@ -29,6 +31,11 @@ func New(ctx context.Context, logger *zap.Logger, storage storageTY.Plugin) *Use
 		logger:  logger.Named("user_api"),
 		storage: storage,
 	}
+}
+
+// DefaultPolicies are attached to a new user created without any.
+func DefaultPolicies() []string {
+	return []string{policyTY.PolicyReadOnly}
 }
 
 func (u *UserAPI) notifyCache(user *userTY.User) {
@@ -90,8 +97,6 @@ func (u *UserAPI) Save(user *userTY.User) error {
 	if user.Policies == nil {
 		user.Policies = []string{}
 	}
-	// default new users without policies get admin only when list is empty on first create -
-	// callers should set policies; migration assigns admin for empty.
 	filters := []storageTY.Filter{
 		{Key: types.KeyID, Value: user.ID},
 	}
@@ -108,6 +113,17 @@ func (u *UserAPI) Save(user *userTY.User) error {
 	if err := utils.StampCreatedOnLookup(&user.CreatedOn, existingOn, lookupErr, isNew); err != nil {
 		return err
 	}
+	// usernames identify the account at login and when picking a service account
+	// owner, so two accounts must never share one
+	if user.Username != "" {
+		other, err := u.GetByUsername(user.Username)
+		if err == nil && other.ID != "" && other.ID != user.ID {
+			return fmt.Errorf("username already exists: %s", user.Username)
+		}
+		if err != nil && !errors.Is(err, storageTY.ErrNoDocuments) {
+			return err
+		}
+	}
 
 	if err := u.storage.Upsert(types.EntityUser, user, filters); err != nil {
 		return err
@@ -116,11 +132,16 @@ func (u *UserAPI) Save(user *userTY.User) error {
 	return nil
 }
 
-// Delete items
+// Delete removes users together with their service accounts. A token whose
+// owner is gone can never authenticate, so keeping it only leaves clutter (and a
+// credential that would come back to life if the user id were ever reused).
 func (u *UserAPI) Delete(IDs []string) (int64, error) {
 	filters := []storageTY.Filter{{Key: types.KeyID, Operator: storageTY.OperatorIn, Value: IDs}}
 	n, err := u.storage.Delete(types.EntityUser, filters)
 	if err != nil {
+		return n, err
+	}
+	if err := u.deleteServiceAccounts(IDs); err != nil {
 		return n, err
 	}
 	pac := policyAPI.New(u.ctx, u.logger, u.storage)
@@ -128,6 +149,25 @@ func (u *UserAPI) Delete(IDs []string) (int64, error) {
 		pac.NotifyUserDeleted(id)
 	}
 	return n, nil
+}
+
+func (u *UserAPI) deleteServiceAccounts(userIDs []string) error {
+	sa := svcAccountAPI.New(u.ctx, u.logger, u.storage)
+	result, err := sa.List([]storageTY.Filter{{Key: types.KeyUserID, Operator: storageTY.OperatorIn, Value: userIDs}},
+		&storageTY.Pagination{Limit: -1})
+	if err != nil {
+		return err
+	}
+	accounts, ok := result.Data.(*[]svcAccountTY.ServiceAccount)
+	if !ok || len(*accounts) == 0 {
+		return nil
+	}
+	ids := make([]string, 0, len(*accounts))
+	for _, account := range *accounts {
+		ids = append(ids, account.ID)
+	}
+	_, err = sa.Delete(ids)
+	return err
 }
 
 // Create creates a new user with plain password and optional policies.
@@ -144,7 +184,7 @@ func (u *UserAPI) Create(user *userTY.User, plainPassword string) error {
 	}
 	user.Password = hashedPassword
 	if len(user.Policies) == 0 {
-		user.Policies = []string{policyTY.PolicyReadOnly}
+		user.Policies = DefaultPolicies()
 	}
 	user.ID = ""
 	return u.Save(user)

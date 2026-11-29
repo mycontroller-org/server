@@ -896,6 +896,8 @@ service_account_not_generated: 尚未產生服務帳戶權杖
 service_account_copy_title: 複製服務帳戶權杖
 service_account_copy_warning_msg: 此權杖只會顯示一次。系統不會儲存該權杖，之後也無法再次查看。請立即妥善儲存。
 service_account_barcode_help: 掃描此條碼即可使用權杖登入。
+show_barcode: "顯示條碼"
+hide_barcode: "隱藏條碼"
 service_account_details: 服務帳戶詳細資料
 service_accounts: 服務帳戶
 policies: 原則

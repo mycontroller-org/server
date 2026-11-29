@@ -154,8 +154,9 @@ func (a *API) authorizeEntity(subject Subject, body []byte, access *RequestAcces
 }
 
 // authorizeUserPrivilegedFields requires a kind-wide user grant to change
-// policies or enabled. Assigning the built-in admin policy additionally
-// requires that the caller already holds equivalent full access.
+// policies or enabled. Which policies the caller may hand out, and whose account
+// it may touch, is decided by the user routes (AuthorizePolicyGrant /
+// AuthorizeManageUser), where the existing target is known.
 func (a *API) authorizeUserPrivilegedFields(subject Subject, body []byte, access *RequestAccess) error {
 	raw := map[string]json.RawMessage{}
 	if err := json.Unmarshal(body, &raw); err != nil {
@@ -171,35 +172,7 @@ func (a *API) authorizeUserPrivilegedFields(subject Subject, body []byte, access
 			return fmt.Errorf("update user enabled: %w", err)
 		}
 	}
-	if userPayloadAssignsAdmin(raw) && !a.subjectHoldsAdmin(subject) {
-		return fmt.Errorf("assigning admin policy: %w", ErrAccessDenied)
-	}
 	return nil
-}
-
-func userPayloadAssignsAdmin(raw map[string]json.RawMessage) bool {
-	msg, ok := raw["policies"]
-	if !ok {
-		return false
-	}
-	var policies []string
-	if err := json.Unmarshal(msg, &policies); err != nil {
-		return true
-	}
-	for _, id := range policies {
-		if strings.TrimSpace(id) == policyTY.PolicyAdmin {
-			return true
-		}
-	}
-	return false
-}
-
-func (a *API) subjectHoldsAdmin(subject Subject) bool {
-	user, err := a.activeUser(subject)
-	if err != nil {
-		return false
-	}
-	return a.policiesAllow(user.Policies, policyTY.ActionAll, policyTY.ResourceAll)
 }
 
 // allowedTarget checks action on kind:<name>. When resolve is set and the name is a

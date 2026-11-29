@@ -894,6 +894,8 @@ service_account_not_generated: Tokenul contului de serviciu nu a fost generat
 service_account_copy_title: Copiază tokenul contului de serviciu
 service_account_copy_warning_msg: Acest token va fi afișat o singură dată. Nu va fi stocat și nu va putea fi recuperat. Salvați-l acum.
 service_account_barcode_help: Scanați acest cod pentru a vă autentifica cu tokenul.
+show_barcode: "Afișează codul de bare"
+hide_barcode: "Ascunde codul de bare"
 service_account_details: Detalii cont de serviciu
 service_accounts: Conturi de serviciu
 settings: Setări
