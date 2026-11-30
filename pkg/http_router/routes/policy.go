@@ -4,7 +4,6 @@ import (
 	"errors"
 	"net/http"
 
-	policyAPI "github.com/mycontroller-org/server/v2/pkg/api/policy"
 	middleware "github.com/mycontroller-org/server/v2/pkg/http_router/middleware"
 	types "github.com/mycontroller-org/server/v2/pkg/types"
 	policyTY "github.com/mycontroller-org/server/v2/pkg/types/policy"
@@ -34,7 +33,7 @@ func (h *Routes) updatePolicy(w http.ResponseWriter, r *http.Request) {
 	entity := &policyTY.Policy{}
 	err := handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 	if entity.ID == "" {
@@ -45,17 +44,12 @@ func (h *Routes) updatePolicy(w http.ResponseWriter, r *http.Request) {
 	// may write policies could widen one that is attached to themselves. Editing an
 	// existing policy also requires holding everything it grants today.
 	if err := h.authorizePolicyWrite(r, entity.ID, entity.Statements); err != nil {
-		http.Error(w, err.Error(), http.StatusForbidden)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 	err = h.api.Policy().Save(entity)
 	if err != nil {
-		status := http.StatusInternalServerError
-		if errors.Is(err, policyAPI.ErrSystemPolicyImmutable) || errors.Is(err, policyAPI.ErrSystemFlagNotAllowed) ||
-			errors.Is(err, policyAPI.ErrInvalidStatement) {
-			status = http.StatusBadRequest
-		}
-		http.Error(w, err.Error(), status)
+		handlerUtils.WriteError(w, policyAPIError(err))
 		return
 	}
 }
@@ -65,22 +59,30 @@ func (h *Routes) updatePolicy(w http.ResponseWriter, r *http.Request) {
 func (h *Routes) authorizePolicyWrite(r *http.Request, id string, newStatements []policyTY.Statement) error {
 	subject, err := middleware.SubjectFromRequest(r)
 	if err != nil {
-		return err
+		return unauthenticated(err)
 	}
 	pac := h.api.Policy()
-	if existing, err := pac.GetByID(id); err == nil && existing.ID != "" && !existing.System {
+	existing, err := pac.GetByID(id)
+	if err != nil && !errors.Is(err, storageTY.ErrNoDocuments) {
+		// any other lookup failure must not skip the check on the existing policy
+		return err
+	}
+	if err == nil && existing.ID != "" && !existing.System {
 		if err := pac.AuthorizeStatementsGrant(subject, existing.Statements); err != nil {
-			return err
+			return accessError(err)
 		}
 	}
-	return pac.AuthorizeStatementsGrant(subject, newStatements)
+	if err := pac.AuthorizeStatementsGrant(subject, newStatements); err != nil {
+		return accessError(err)
+	}
+	return nil
 }
 
 func (h *Routes) deletePolicies(w http.ResponseWriter, r *http.Request) {
 	IDs := make([]string, 0)
 	updateFn := func(f []storageTY.Filter, p *storageTY.Pagination, d []byte) (interface{}, error) {
 		if len(IDs) == 0 {
-			return nil, errors.New("supply id(s)")
+			return nil, handlerUtils.BadRequest(errors.New("supply id(s)"))
 		}
 		for _, id := range IDs {
 			if err := h.authorizePolicyWrite(r, id, nil); err != nil {
@@ -89,7 +91,7 @@ func (h *Routes) deletePolicies(w http.ResponseWriter, r *http.Request) {
 		}
 		count, err := h.api.Policy().Delete(IDs)
 		if err != nil {
-			return nil, err
+			return nil, policyAPIError(err)
 		}
 		return count, nil
 	}

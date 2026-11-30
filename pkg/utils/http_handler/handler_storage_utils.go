@@ -16,13 +16,13 @@ func FindOne(storage storageTY.Plugin, w http.ResponseWriter, r *http.Request, e
 
 	filters, _, err := Params(r)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	err = storage.FindOne(entityName, entity, filters)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		WriteError(w, err)
 		return
 	}
 
@@ -40,7 +40,7 @@ func LoadData(w http.ResponseWriter, r *http.Request, entityFn func(f []storageT
 
 	f, p, err := Params(r)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
@@ -54,7 +54,7 @@ func LoadData(w http.ResponseWriter, r *http.Request, entityFn func(f []storageT
 
 	result, err := entityFn(f, p)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		WriteError(w, err)
 		return
 	}
 	od, err := json.Marshal(result)
@@ -71,26 +71,26 @@ func UpdateData(w http.ResponseWriter, r *http.Request, entity interface{}, upda
 
 	f, p, err := Params(r)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	d, err := io.ReadAll(r.Body)
 	defer func() { _ = r.Body.Close() }()
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	err = json.Unmarshal(d, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	result, err := updateFn(f, p, d)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		WriteError(w, err)
 		return
 	}
 	od, err := json.Marshal(result)
@@ -107,7 +107,7 @@ func FindMany(storage storageTY.Plugin, w http.ResponseWriter, r *http.Request, 
 
 	f, p, err := Params(r)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
@@ -121,7 +121,7 @@ func FindMany(storage storageTY.Plugin, w http.ResponseWriter, r *http.Request, 
 
 	result, err := storage.Find(entityName, entities, f, p)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		WriteError(w, err)
 		return
 	}
 	od, err := json.Marshal(result)
@@ -157,7 +157,7 @@ func SaveEntity(storage storageTY.Plugin, w http.ResponseWriter, r *http.Request
 
 	err := LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		WriteError(w, err)
 		return
 	}
 
@@ -165,30 +165,31 @@ func SaveEntity(storage storageTY.Plugin, w http.ResponseWriter, r *http.Request
 	if bwFunc != nil {
 		err = bwFunc(entity, &filters)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			WriteError(w, err)
 			return
 		}
 	}
 
 	err = storage.Upsert(entityName, entity, filters)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		WriteError(w, err)
 		return
 	}
 }
 
-// LoadEntity func
+// LoadEntity decodes the request body into entity. Errors are client input
+// errors (unreadable or malformed body) and report as 400 through WriteError.
 func LoadEntity(w http.ResponseWriter, r *http.Request, entity interface{}) error {
 	w.Header().Set("Content-Type", "application/json")
 
 	d, err := io.ReadAll(r.Body)
 	defer func() { _ = r.Body.Close() }()
 	if err != nil {
-		return err
+		return BadRequest(err)
 	}
 	err = json.Unmarshal(d, &entity)
 	if err != nil {
-		return err
+		return BadRequest(err)
 	}
 	return nil
 }

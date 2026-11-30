@@ -77,7 +77,7 @@ func (h *Routes) executeGetAction(w http.ResponseWriter, r *http.Request) {
 	payloadArr := query[keyPayload]
 
 	if len(resourceArr) == 0 || len(payloadArr) == 0 {
-		http.Error(w, "required field(s) missing", http.StatusInternalServerError)
+		http.Error(w, "required field(s) missing", http.StatusBadRequest)
 		return
 	}
 
@@ -100,12 +100,12 @@ func (h *Routes) executePostAction(w http.ResponseWriter, r *http.Request) {
 
 	err := handlerUtils.LoadEntity(w, r, &actions)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 
 	if len(actions) == 0 {
-		http.Error(w, "there is no action supplied", http.StatusInternalServerError)
+		http.Error(w, "there is no action supplied", http.StatusBadRequest)
 		return
 	}
 

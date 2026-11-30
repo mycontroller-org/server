@@ -40,7 +40,7 @@ func (h *Routes) updateGateway(w http.ResponseWriter, r *http.Request) {
 	entity := &gwTY.Config{}
 	err := handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 

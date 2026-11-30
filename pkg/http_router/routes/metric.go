@@ -57,7 +57,7 @@ func (h *Routes) getMetric(w http.ResponseWriter, r *http.Request) {
 		if len(quickID) > 0 {
 			rt, kvMap, err := quickIdUL.EntityKeyValueMap(quickID[0])
 			if err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
+				http.Error(w, err.Error(), http.StatusBadRequest)
 				return
 			}
 			// get resource details
@@ -66,22 +66,22 @@ func (h *Routes) getMetric(w http.ResponseWriter, r *http.Request) {
 				// get field details
 				field, err := h.api.Field().GetByIDs(kvMap[types.KeyGatewayID], kvMap[types.KeyNodeID], kvMap[types.KeySourceID], kvMap[types.KeyFieldID])
 				if err != nil {
-					http.Error(w, err.Error(), http.StatusInternalServerError)
+					handlerUtils.WriteError(w, err)
 					return
 				}
 				queryConfig.Individual[0].Tags[types.KeyID] = field.ID
 				queryConfig.Individual[0].MetricType = field.MetricType
 
 			default:
-				http.Error(w, fmt.Sprintf("resource type not supported in metric. ResourceType:%s", rt), http.StatusInternalServerError)
+				http.Error(w, fmt.Sprintf("resource type not supported in metric. ResourceType:%s", rt), http.StatusBadRequest)
 				return
 			}
 		} else {
-			http.Error(w, fmt.Sprintf("%s not supplied", QuickID), http.StatusInternalServerError)
+			http.Error(w, fmt.Sprintf("%s not supplied", QuickID), http.StatusBadRequest)
 			return
 		}
 	} else {
-		http.Error(w, fmt.Sprintf("%s not supplied", QuickID), http.StatusInternalServerError)
+		http.Error(w, fmt.Sprintf("%s not supplied", QuickID), http.StatusBadRequest)
 		return
 	}
 
@@ -118,7 +118,7 @@ func (h *Routes) getMetricList(w http.ResponseWriter, r *http.Request) {
 	d, err := io.ReadAll(r.Body)
 	defer func() { _ = r.Body.Close() }()
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
@@ -126,7 +126,7 @@ func (h *Routes) getMetricList(w http.ResponseWriter, r *http.Request) {
 
 	err = json.Unmarshal(d, queryConfig)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 

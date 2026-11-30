@@ -31,7 +31,7 @@ func (h *Routes) updateField(w http.ResponseWriter, r *http.Request) {
 	entity := &fieldTY.Field{}
 	err := handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 

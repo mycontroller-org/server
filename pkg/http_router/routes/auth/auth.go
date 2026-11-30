@@ -1,11 +1,13 @@
 package auth
 
 import (
+	"errors"
 	"net/http"
 	"time"
 
 	"github.com/gorilla/mux"
 	entityAPI "github.com/mycontroller-org/server/v2/pkg/api/entities"
+	userAPI "github.com/mycontroller-org/server/v2/pkg/api/user"
 	middleware "github.com/mycontroller-org/server/v2/pkg/http_router/middleware"
 	userTY "github.com/mycontroller-org/server/v2/pkg/types/user"
 	handlerTY "github.com/mycontroller-org/server/v2/pkg/types/web_handler"
@@ -42,7 +44,7 @@ func (a *AuthRoutes) login(w http.ResponseWriter, r *http.Request) {
 
 	err := handlerUtils.LoadEntity(w, r, login)
 	if err != nil {
-		handlerUtils.PostErrorResponse(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.PostErrorResponse(w, err.Error(), handlerUtils.ErrorStatus(err))
 		return
 	}
 
@@ -146,7 +148,7 @@ func (a *AuthRoutes) updateProfile(w http.ResponseWriter, r *http.Request) {
 	entity := &userTY.UserProfileUpdate{}
 	err = handlerUtils.LoadEntity(w, r, entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		handlerUtils.WriteError(w, err)
 		return
 	}
 
@@ -157,7 +159,13 @@ func (a *AuthRoutes) updateProfile(w http.ResponseWriter, r *http.Request) {
 
 	err = a.api.User().UpdateProfile(entity)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		switch {
+		case errors.Is(err, userAPI.ErrUsernameExists):
+			err = handlerUtils.Conflict(err)
+		case errors.Is(err, userAPI.ErrInvalidUser):
+			err = handlerUtils.BadRequest(err)
+		}
+		handlerUtils.WriteError(w, err)
 		return
 	}
 }
