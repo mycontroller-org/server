@@ -23,6 +23,11 @@ func SetListQueryScope(fn ListQueryScope) {
 	listScopeMu.Unlock()
 }
 
+// ApplyListQueryScope adds the registered RBAC list filters to filters.
+func ApplyListQueryScope(r *http.Request, kind string, filters []storageTY.Filter) ([]storageTY.Filter, error) {
+	return applyListQueryScope(r, kind, filters)
+}
+
 func applyListQueryScope(r *http.Request, kind string, filters []storageTY.Filter) ([]storageTY.Filter, error) {
 	listScopeMu.RLock()
 	fn := listScope

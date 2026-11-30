@@ -145,6 +145,10 @@ drop_down_position: Posición del menú desplegable
 duration: Duración
 edit: Editar
 edit_dashboard_settings: Editar ajustes del Dashboard
+share_with: "Compartir con"
+share_with_help: "Escriba un nombre de usuario. No hay lista. Escritura permite cambiar el panel. Sin esa opción, solo puede verlo."
+share_with_invalid: "Escriba cada nombre de usuario una vez, sin espacios. No use el suyo."
+share_write: "Escritura"
 edit_widget_settings: Editar ajustes del widget
 email: Correo electrónico
 enable: Activar

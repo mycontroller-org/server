@@ -145,6 +145,10 @@ drop_down_position: Poziție listă derulantă
 duration: Durată
 edit: Editează
 edit_dashboard_settings: Editează setările dashboardului
+share_with: "Partajează cu"
+share_with_help: "Tastați un nume de utilizator. Fără listă. Scrierea permite modificarea panoului. Fără bifă se poate doar vizualiza."
+share_with_invalid: "Introduceți fiecare nume de utilizator o singură dată, fără spații. Nu folosiți numele propriu."
+share_write: "Scriere"
 edit_widget_settings: Editează setările widgetului
 email: E-mail
 enable: Activează

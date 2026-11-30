@@ -145,6 +145,10 @@ drop_down_position: Position du menu déroulant
 duration: Durée
 edit: Modifier
 edit_dashboard_settings: Modifier les paramètres du tableau de bord
+share_with: "Partager avec"
+share_with_help: "Saisissez un nom d'utilisateur. Pas de liste. Écriture permet de modifier le tableau de bord. Sans cette case, la personne peut seulement le voir."
+share_with_invalid: "Saisissez chaque nom d'utilisateur une seule fois, sans espace. N'utilisez pas le vôtre."
+share_write: "Écriture"
 edit_widget_settings: Modifier les paramètres du widget
 email: E-mail
 enable: Activer

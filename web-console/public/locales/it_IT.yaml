@@ -145,6 +145,10 @@ drop_down_position: Posizione del menu a discesa
 duration: Durata
 edit: Modifica
 edit_dashboard_settings: Modifica impostazioni Dashboard
+share_with: "Condividi con"
+share_with_help: "Digitare un nome utente. Nessun elenco. Scrittura consente di modificare la dashboard. Senza la spunta si può solo visualizzarla."
+share_with_invalid: "Inserire ogni nome utente una sola volta, senza spazi. Non usare il proprio."
+share_write: "Scrittura"
 edit_widget_settings: Modifica impostazioni widget
 email: Email
 enable: Abilita

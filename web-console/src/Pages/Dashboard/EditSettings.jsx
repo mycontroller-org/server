@@ -4,8 +4,19 @@ import { useTranslation } from "react-i18next"
 import Editor from "../../Components/Editor/Editor"
 import { DataType, FieldType } from "../../Constants/Form"
 
-const EditSettings = ({ showEditSettings, dashboard, onCancel, /*onChange,*/ onSave }) => {
+const EditSettings = ({ showEditSettings, dashboard, onCancel, /*onChange,*/ onSave, canManageShares, username, userId }) => {
   const { t } = useTranslation()
+
+  const save = (data) => {
+    // Record the signed-in owner. The server rejects a different owner.
+    if (canManageShares && username) {
+      data.owner = username
+      if (userId) {
+        data.ownerId = userId
+      }
+    }
+    onSave(data)
+  }
 
   return (
     <Modal
@@ -22,11 +33,11 @@ const EditSettings = ({ showEditSettings, dashboard, onCancel, /*onChange,*/ onS
         language="yaml"
         rootObject={dashboard}
         onChangeFunc={() => {}}
-        onSaveFunc={onSave}
+        onSaveFunc={save}
         minimapEnabled={false}
         onCancelFunc={onCancel}
         isWidthLimited={false}
-        getFormItems={getFormItems}
+        getFormItems={(rootObject) => getFormItems(rootObject, canManageShares, username)}
       />
     </Modal>
   )
@@ -36,7 +47,7 @@ export default EditSettings
 
 // support functions
 
-const getFormItems = (_rootObject) => {
+const getFormItems = (_rootObject, canManageShares, username) => {
   const items = [
     {
       label: "title",
@@ -66,6 +77,20 @@ const getFormItems = (_rootObject) => {
       value: false,
     },
   ]
+
+  if (canManageShares) {
+    items.push({
+      label: "share_with",
+      fieldId: "shares",
+      fieldType: FieldType.DashboardShares,
+      dataType: DataType.ArrayObject,
+      value: [],
+      isRequired: false,
+      rejectUsername: username || "",
+      helperText: "share_with_help",
+      helperTextInvalid: "share_with_invalid",
+    })
+  }
 
   return items
 }

@@ -250,6 +250,30 @@ export const validateItem = (item, value) => {
       }
       break
 
+    case FieldType.DashboardShares: {
+      if (!Array.isArray(value)) {
+        return !isRequired
+      }
+      const reject = ((item && item.rejectUsername) || "").trim()
+      const seen = {}
+      let count = 0
+      for (let index = 0; index < value.length; index++) {
+        const row = value[index] || {}
+        const name = (row.username || "").trim()
+        if (!name) {
+          continue
+        }
+        count++
+        // Blank rows are not counted. 32 matches the server cap. A leading or
+        // trailing space is ignored here; the server trims it.
+        if (count > 32 || /\s/.test(name) || name === reject || seen[name]) {
+          return false
+        }
+        seen[name] = true
+      }
+      return true
+    }
+
     case FieldType.PolicyStatements:
       if (!Array.isArray(value) || value.length === 0) {
         return !isRequired

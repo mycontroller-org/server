@@ -145,6 +145,10 @@ drop_down_position: Dropdown-Position
 duration: Dauer
 edit: Bearbeiten
 edit_dashboard_settings: Dashboard-Einstellungen bearbeiten
+share_with: "Teilen mit"
+share_with_help: "Benutzernamen eintippen. Keine Liste. Schreiben erlaubt Änderungen am Dashboard. Ohne Haken kann die Person es nur ansehen."
+share_with_invalid: "Jeden Benutzernamen einmal eingeben, ohne Leerzeichen. Nicht den eigenen Namen."
+share_write: "Schreiben"
 edit_widget_settings: Widget-Einstellungen bearbeiten
 email: E-Mail
 edit_statement: Anweisung bearbeiten

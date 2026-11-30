@@ -1,6 +1,7 @@
 package helper
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -142,6 +143,26 @@ func TestNaturalStringLess(t *testing.T) {
 			result := naturalStringLess(tc.a, tc.b)
 			assert.Equal(t, tc.expected, result, "naturalStringLess(%q, %q) should return %v", tc.a, tc.b, tc.expected)
 		})
+	}
+}
+
+func TestSortOffsetPastEnd(t *testing.T) {
+	entities := []interface{}{1, 2, 3}
+	got, count := Sort(entities, &storageTY.Pagination{Limit: 2, Offset: 0})
+	if count != 3 || len(got) != 2 {
+		t.Fatalf("first page: len %d count %d", len(got), count)
+	}
+	got, count = Sort(entities, &storageTY.Pagination{Limit: 2, Offset: 4})
+	if count != 3 || len(got) != 0 {
+		t.Fatalf("past end: len %d count %d", len(got), count)
+	}
+	got, count = Sort(entities, &storageTY.Pagination{Limit: 2, Offset: -1})
+	if count != 3 || len(got) != 0 {
+		t.Fatalf("negative offset: len %d count %d", len(got), count)
+	}
+	got, count = Sort(entities, &storageTY.Pagination{Limit: math.MaxInt64, Offset: 1})
+	if count != 3 || len(got) != 2 || got[0] != 2 {
+		t.Fatalf("overflow window: %+v count %d", got, count)
 	}
 }
 

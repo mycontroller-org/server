@@ -38,6 +38,7 @@ import {
 import MixedResourceConfigList from "./Widget/ChartsPanel/MixedResourceConfigList/MixedResourceConfigList"
 import MixedControlListForm from "./Widget/MixedControlList"
 import PolicyStatementsForm from "./PolicyStatementsForm"
+import DashboardSharesForm from "./DashboardSharesForm"
 
 // item sample
 // const item = {
@@ -329,6 +330,17 @@ const getField = (item, onChange) => {
           valueLabel={item.valueLabel}
           onChange={onChange}
           validateKeyFunc={item.validateKeyFunc}
+        />
+      )
+
+    case FieldType.DashboardShares:
+      return (
+        <DashboardSharesForm
+          key={item.fieldId}
+          valuesList={item.value}
+          onChange={onChange}
+          rejectUsername={item.rejectUsername}
+          isDisabled={item.isDisabled}
         />
       )
 

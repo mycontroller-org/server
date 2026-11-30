@@ -13,7 +13,15 @@ import PageTitle from "../../Components/PageTitle/PageTitle"
 import Selector from "../../Components/Selector/Seletor"
 import EditWidget from "../../Components/Widgets/EditWidget"
 import LoadWidgets from "../../Components/Widgets/LoadWidgets"
-import { GridBreakPoints, GridColumns } from "../../Constants/Dashboard"
+import {
+  DashboardAccess,
+  DashboardType,
+  GridBreakPoints,
+  GridColumns,
+  canDeleteDashboard,
+  canWriteDashboard,
+  dashboardRole,
+} from "../../Constants/Dashboard"
 import { WidgetType } from "../../Constants/Widgets/Widgets"
 import { api } from "../../Service/Api"
 import { updateSelectionId } from "../../store/entities/dashboard"
@@ -39,7 +47,9 @@ class Dashboard extends React.Component {
     api.dashboard
       .list({})
       .then((res) => {
-        const dashboards = res.data.data
+        // Phone screens use type "mobile" and widgets the grid cannot draw.
+        // They stay on the server for the mobile app.
+        const dashboards = (res.data.data || []).filter(isDesktopDashboard)
         let selectionId = this.props.selectionId
 
         // verify locally stored id available
@@ -62,7 +72,7 @@ class Dashboard extends React.Component {
           this.props.updateSelectionId(selectionId)
         }
         this.setState({
-          dashboards: res.data.data,
+          dashboards: dashboards,
           loading: false,
           dashboardOnEdit: {},
           showDeleteDialog: false,
@@ -155,7 +165,10 @@ class Dashboard extends React.Component {
   }
 
   onDashboardBookmarkAction = (item) => {
-    //console.log(item)
+    const dashboard = getItemById(this.state.dashboards, item.id)
+    if (!canWriteDashboard(dashboard, this.props.username, this.props.userId)) {
+      return
+    }
     this.setState((prevState) => {
       const { dashboards } = prevState
       const clonedDashboards = cloneDeep(dashboards)
@@ -293,12 +306,15 @@ class Dashboard extends React.Component {
       )
     } else {
       let dashboard = selectionId === "" ? dashboards[0] : getItemById(dashboards, selectionId)
+      if (!dashboard || !dashboard.id) {
+        dashboard = dashboards[0]
+      }
 
       if (editEnabled) {
         dashboard = dashboardOnEdit
       }
 
-      title = dashboard.title
+      title = dashboard.title || ""
 
       // update dashboards
       dashboards.forEach((d) => {
@@ -312,7 +328,8 @@ class Dashboard extends React.Component {
       })
 
       const layouts = []
-      dashboard.widgets.forEach((widget) => {
+      const widgets = dashboard.widgets || []
+      widgets.forEach((widget) => {
         layouts.push({
           i: widget.id,
           x: widget.layout.x,
@@ -328,7 +345,7 @@ class Dashboard extends React.Component {
       })
 
       const widgetsLoaded = LoadWidgets(
-        dashboard.widgets,
+        widgets,
         editEnabled,
         this.onWidgetEdit,
         this.onWidgetDelete,
@@ -357,6 +374,11 @@ class Dashboard extends React.Component {
       )
     }
 
+    const current = selectedDashboard(dashboards, selectionId)
+    const writable = canWriteDashboard(current, this.props.username, this.props.userId)
+    const removable = canDeleteDashboard(current, this.props.username, this.props.userId)
+    const readOnly = dashboardRole(current, this.props.username, this.props.userId) === DashboardAccess.Read
+
     const actions = []
 
     if (editEnabled) {
@@ -380,9 +402,16 @@ class Dashboard extends React.Component {
       const disableButtons = dashboards.length === 0
       const actionItems = [
         { type: "new", onClick: this.onNewDashboardClick },
-        { type: "edit", onClick: this.onEditClick, disabled: disableButtons },
-        { type: "delete", onClick: this.onDeleteClick, disabled: disableButtons },
+        { type: "edit", onClick: this.onEditClick, disabled: disableButtons || !writable },
+        { type: "delete", onClick: this.onDeleteClick, disabled: disableButtons || !removable },
       ]
+      if (readOnly) {
+        actions.push(
+          <span key="read-only" className="dashboard-read-only">
+            {t("read_only")}
+          </span>
+        )
+      }
       actions.push(<Actions key="actions" items={actionItems} isDisabled={loading} />)
     }
 
@@ -402,6 +431,9 @@ class Dashboard extends React.Component {
           onCancel={this.onEditSettingsHide}
           onChange={this.onSettingsConfigChange}
           onSave={this.onSettingsConfigSave}
+          canManageShares={removable}
+          username={this.props.username || ""}
+          userId={this.props.userId || ""}
         />
         <EditWidget
           key="edit-widget"
@@ -437,6 +469,8 @@ class Dashboard extends React.Component {
 
 const mapStateToProps = (state) => ({
   selectionId: state.entities.dashboard.selectionId,
+  username: state.entities.auth.user ? state.entities.auth.user.username : "",
+  userId: state.entities.auth.user ? state.entities.auth.user.id || "" : "",
 })
 
 const mapDispatchToProps = (dispatch) => ({
@@ -446,6 +480,20 @@ const mapDispatchToProps = (dispatch) => ({
 export default connect(mapStateToProps, mapDispatchToProps)(withTranslation()(Dashboard))
 
 // helper functions
+
+// Older dashboards omit type. Only the mobile app writes type "mobile".
+const isDesktopDashboard = (dashboard) => dashboard && dashboard.type !== DashboardType.Mobile
+
+const selectedDashboard = (dashboards, selectionId) => {
+  if (!dashboards || dashboards.length === 0) {
+    return null
+  }
+  let dashboard = selectionId === "" ? dashboards[0] : getItemById(dashboards, selectionId)
+  if (!dashboard || !dashboard.id) {
+    dashboard = dashboards[0]
+  }
+  return dashboard
+}
 
 const getItemById = (items, value, key = "id") => {
   for (let index = 0; index < items.length; index++) {
@@ -462,7 +510,7 @@ const getNewDashboard = (t) => {
   const widget = getNewWidget(t)
   const dashboard = {
     id: randomId,
-    type: "desktop",
+    type: DashboardType.Desktop,
     title: "new-dashboard-" + randomId,
     bookmarked: false,
     labels: {},

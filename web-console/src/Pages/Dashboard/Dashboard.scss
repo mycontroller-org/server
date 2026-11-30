@@ -23,6 +23,12 @@
   background: var(--pf-global--palette--blue-200);
 }
 
+.dashboard-read-only {
+  align-self: center;
+  color: var(--pf-global--Color--200);
+  font-size: var(--pf-global--FontSize--sm);
+}
+
 .dashboard {
   .mc-page-content {
     .pf-c-page__main-section {

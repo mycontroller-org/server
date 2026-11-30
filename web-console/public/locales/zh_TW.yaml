@@ -145,6 +145,10 @@ drop_down_position: 下拉位置
 duration: 持續時間
 edit: 編輯
 edit_dashboard_settings: 編輯儀表板設定
+share_with: "分享給"
+share_with_help: "請手動輸入使用者名稱，不會列出使用者。勾選可寫後，對方可以修改儀表板。不勾選則只能檢視。"
+share_with_invalid: "每個使用者名稱只輸入一次，不能有空格。不要填寫自己的使用者名稱。"
+share_write: "可寫"
 edit_widget_settings: 編輯小工具設定
 email: 電子郵件
 edit_statement: 編輯陳述式

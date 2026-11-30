@@ -145,6 +145,10 @@ drop_down_position: Pozycja listy rozwijanej
 duration: Czas trwania
 edit: Edytuj
 edit_dashboard_settings: Edytuj ustawienia pulpitu
+share_with: "Udostępnij"
+share_with_help: "Wpisz nazwę użytkownika. Bez listy. Zapis pozwala zmieniać pulpit. Bez zaznaczenia można tylko oglądać."
+share_with_invalid: "Wpisz każdą nazwę użytkownika raz, bez spacji. Nie podawaj własnej."
+share_write: "Zapis"
 edit_widget_settings: Edytuj ustawienia widżetu
 email: E-mail
 edit_statement: Edytuj instrukcję

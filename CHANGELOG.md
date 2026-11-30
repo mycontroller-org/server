@@ -13,6 +13,7 @@ Draft for **2.3.0** (`versions.txt`). Compared to [v2.2.0](https://github.com/my
 
 ### Added
 
+- Dashboards belong to the user who creates them. Dashboard settings has **Share with**: type a username (no user list) and tick **Write** if that person may change the dashboard. Without Write they can view it only. A shared user still only sees widgets whose fields and devices their own policy allows; other resources on that dashboard are left out.
 - Release archives for **macOS** (`darwin/amd64` Intel and `darwin/arm64` Apple Silicon).
 - **Created on** timestamp on all stored resources (gateway, node, source, field, firmware, dashboard, data repository, forward payload, schedule, task, handler, virtual device, virtual assistant, user, settings). New records get the current time. Existing records stay at the zero time (shown as empty / never). Policy and service account already had this field.
 - **Service account enable**: edit form, list, details, and bulk list actions (Enable / Disable), using the same `enabled` field as other resources. Accounts that are not enabled cannot log in or keep a session.
@@ -37,6 +38,8 @@ Draft for **2.3.0** (`versions.txt`). Compared to [v2.2.0](https://github.com/my
 - Topology sidebar: long field values truncate with a tooltip; timestamps stay visible. Divider above labels and the chart matches the other rules in the panel. Esc closes the sidebar; click outside does not.
 - Sleeping queue tab skips `/api/gateway-sleeping-queue` when the gateway is disabled or the node has `sleep_queue_disabled` (avoids the 2s timeout).
 - Successful **login** clears notification drawer and toasters. Failed `/user/login` is not added as an interceptor alert. Page refresh does not wipe other alerts.
+- The web console dashboard list skips phone screens (`type: mobile`). Those screens stay on the server for the mobile app. Desktop dashboards, including ones with no type, are unchanged.
+- A dashboard is listed only for its owner and for users named under Share with. Renaming a user keeps the dashboards they own and the shares that name them. Deleting a user removes their share rows; dashboards they owned stay stored and are visible to nobody. `GET /api/quickid` returns the resources the caller may read and omits the ones they may not, instead of failing the whole request.
 
 ### Fixed
 
@@ -51,6 +54,7 @@ Draft for **2.3.0** (`versions.txt`). Compared to [v2.2.0](https://github.com/my
 
 - No data migration is required for `createdOn`. Existing resources keep a zero timestamp.
 - User and service account `disabled` becomes `enabled` (upgrade `2.3.0-1`). Existing accounts stay usable.
+- Dashboards saved with no owner are assigned to an admin user (upgrade `2.3.0-2`). If several users have the admin policy, the user named `admin` is chosen, otherwise the earliest created admin. Other users no longer see those dashboards until that owner shares them. A dashboard that already names an owner keeps that owner; a missing owner id is filled in when the user still exists.
 
 ---
 

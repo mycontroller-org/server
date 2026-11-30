@@ -145,6 +145,10 @@ drop_down_position: 下拉位置
 duration: 时长
 edit: 编辑
 edit_dashboard_settings: 编辑仪表盘设置
+share_with: "共享给"
+share_with_help: "手动输入用户名，不提供用户列表。勾选可写后，对方可以修改仪表板。不勾选则只能查看。"
+share_with_invalid: "每个用户名只输入一次，不能有空格。不要填写自己的用户名。"
+share_write: "可写"
 edit_widget_settings: 编辑小组件设置
 email: 电子邮件
 edit_statement: 编辑语句

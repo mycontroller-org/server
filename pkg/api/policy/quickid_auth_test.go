@@ -82,9 +82,19 @@ func TestAuthorizeQuickIDRequest_DeniesNode1Field(t *testing.T) {
 		t.Fatalf("expected allow field under node 2: %v", err)
 	}
 
-	// multi-id with one denied → fail whole request
+	// multi-id with one denied → keep the allowed id, drop the denied one
 	r3 := httptest.NewRequest(http.MethodGet, "/api/quickid?id=field:mysensor.2.4.V_STATUS&id=field:mysensor.1.3.V_VAR1", nil)
-	if err := a.AuthorizeQuickIDRequest(sub, r3); err == nil {
-		t.Fatal("expected deny when any id is denied")
+	if err := a.AuthorizeQuickIDRequest(sub, r3); err != nil {
+		t.Fatalf("mixed quickid should allow the permitted id: %v", err)
+	}
+	got := r3.URL.Query()["id"]
+	if len(got) != 1 || got[0] != "field:mysensor.2.4.V_STATUS" {
+		t.Fatalf("filtered ids: %v", got)
+	}
+
+	// every id denied → fail the request
+	r4 := httptest.NewRequest(http.MethodGet, "/api/quickid?id=field:mysensor.1.3.V_VAR1&id=field:mysensor.1.9.V_TEMP", nil)
+	if err := a.AuthorizeQuickIDRequest(sub, r4); err == nil {
+		t.Fatal("expected deny when every id is denied")
 	}
 }

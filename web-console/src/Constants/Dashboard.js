@@ -1,3 +1,63 @@
+// Phone screens use Mobile. The web console lists every other type, including
+// older dashboards that omit type.
+export const DashboardType = {
+  Desktop: "desktop",
+  Mobile: "mobile",
+}
+
+// Who the signed-in user is on one dashboard.
+export const DashboardAccess = {
+  None: "none",
+  Owner: "owner",
+  Write: "write",
+  Read: "read",
+}
+
+// Both ids win over the username. A row that only has a username still
+// matches that username, until a save or a rename stores the id.
+const sameDashboardPerson = (id, name, userId, username) => {
+  const storedId = (id || "").trim()
+  const callerId = (userId || "").trim()
+  if (storedId !== "" && callerId !== "") {
+    return storedId === callerId
+  }
+  const storedName = (name || "").trim()
+  const callerName = (username || "").trim()
+  return storedName !== "" && storedName === callerName
+}
+
+export const dashboardRole = (dashboard, username, userId) => {
+  if (!dashboard || !dashboard.id) {
+    return DashboardAccess.None
+  }
+  const owner = (dashboard.owner || "").trim()
+  const ownerId = (dashboard.ownerId || "").trim()
+  if (!owner && !ownerId) {
+    return DashboardAccess.None
+  }
+  if (sameDashboardPerson(ownerId, owner, userId, username)) {
+    return DashboardAccess.Owner
+  }
+  const shares = dashboard.shares || []
+  for (let index = 0; index < shares.length; index++) {
+    const share = shares[index]
+    if (share && sameDashboardPerson(share.userId, share.username, userId, username)) {
+      return share.write ? DashboardAccess.Write : DashboardAccess.Read
+    }
+  }
+  return DashboardAccess.None
+}
+
+export const canWriteDashboard = (dashboard, username, userId) => {
+  const role = dashboardRole(dashboard, username, userId)
+  return role === DashboardAccess.Owner || role === DashboardAccess.Write
+}
+
+export const canDeleteDashboard = (dashboard, username, userId) => {
+  const role = dashboardRole(dashboard, username, userId)
+  return role === DashboardAccess.Owner
+}
+
 export const GridBreakPoints = { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 }
 export const GridColumns = { lg: 100, md: 80, sm: 50, xs: 25, xxs: 10 }
 

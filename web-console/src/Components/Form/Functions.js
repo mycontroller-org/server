@@ -74,6 +74,7 @@ export const updateItems = (rootObject, items) => {
         }
         break
 
+      case FieldType.DashboardShares:
       case FieldType.DynamicArray:
       case FieldType.ConditionsArrayMap:
       case FieldType.MixedControlList:
