@@ -110,6 +110,8 @@ dialog:
   delete_title_node: "ನೋಡ್‌ಗಳನ್ನು ಅಳಿಸುವುದೇ?"
   delete_title_schedule: "ವೇಳಾಪಟ್ಟಿಗಳನ್ನು ಅಳಿಸುವುದೇ?"
   delete_title_service_account: "ಸೇವಾ ಖಾತೆ ಅಳಿಸುವುದೇ?"
+  regenerate_token_heading: "ಸೇವಾ ಖಾತೆ ಟೋಕನ್ ಮತ್ತೆ ರಚಿಸಬೇಕೇ?"
+  regenerate_token_msg: "ಇದು ಈಗಿನ ಟೋಕನ್ ಅನ್ನು ನಾಶಪಡಿಸುತ್ತದೆ. ಅದನ್ನು ಬಳಸುವುದು ನಿಲ್ಲುತ್ತದೆ. ಹೊಸ ಟೋಕನ್ ಒಮ್ಮೆ ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತದೆ."
   delete_title_user: "ಬಳಕೆದಾರರನ್ನು ಅಳಿಸುವುದೇ?"
   delete_title_policy: "ನೀತಿ ಅಳಿಸುವುದೇ?"
   delete_title_source: "ಸೋರ್ಸ್‌ಗಳನ್ನು ಅಳಿಸುವುದೇ?"
@@ -896,6 +898,7 @@ service_account_copy_warning_msg: ಈ ಟೋಕನ್ ಒಮ್ಮೆ ಮಾತ�
 service_account_barcode_help: ಟೋಕನ್ ಮೂಲಕ ಲಾಗಿನ್ ಮಾಡಲು ಈ ಬಾರ್‌ಕೋಡ್ ಅನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.
 show_barcode: "ಬಾರ್‌ಕೋಡ್ ತೋರಿಸಿ"
 hide_barcode: "ಬಾರ್‌ಕೋಡ್ ಮರೆಮಾಡಿ"
+regenerate_token: "ಟೋಕನ್ ಮತ್ತೆ ರಚಿಸಿ"
 service_account_details: ಸೇವಾ ಖಾತೆ ವಿವರ
 service_accounts: ಸೇವಾ ಖಾತೆಗಳು
 settings: ಸೆಟ್ಟಿಂಗ್‌ಗಳು

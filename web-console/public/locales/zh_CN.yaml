@@ -110,6 +110,8 @@ dialog:
   delete_title_node: 删除节点？
   delete_title_schedule: 删除计划？
   delete_title_service_account: 删除服务账号？
+  regenerate_token_heading: "重新生成服务账号令牌？"
+  regenerate_token_msg: "这将销毁当前令牌。正在使用它的对象将停止工作。新令牌只显示一次。"
   delete_title_user: 删除用户？
   delete_title_policy: 删除策略？
   delete_title_source: 删除来源？
@@ -898,6 +900,7 @@ service_account_copy_warning_msg: 此令牌仅显示一次。系统不会保存�
 service_account_barcode_help: 扫描此条码即可使用令牌登录。
 show_barcode: "显示条码"
 hide_barcode: "隐藏条码"
+regenerate_token: "重新生成令牌"
 service_account_details: 服务账号详情
 service_accounts: 服务账号
 policies: 策略

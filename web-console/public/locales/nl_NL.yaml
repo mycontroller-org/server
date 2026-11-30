@@ -110,6 +110,8 @@ dialog:
   delete_title_node: Knooppunten verwijderen?
   delete_title_schedule: Planningen verwijderen?
   delete_title_service_account: Serviceaccount verwijderen?
+  regenerate_token_heading: "Servicetoken opnieuw genereren?"
+  regenerate_token_msg: "Dit maakt het huidige token ongeldig. Alles wat ervan gebruikmaakt, stopt met werken. Het nieuwe token wordt één keer getoond."
   delete_title_user: Gebruiker verwijderen?
   delete_title_policy: Beleid verwijderen?
   delete_title_source: Bronnen verwijderen?
@@ -898,6 +900,7 @@ service_account_copy_warning_msg: Dit token wordt slechts één keer getoond. He
 service_account_barcode_help: Scan deze code om u aan te melden met het token.
 show_barcode: "Barcode tonen"
 hide_barcode: "Barcode verbergen"
+regenerate_token: "Token opnieuw genereren"
 service_account_details: Details van serviceaccount
 service_accounts: Serviceaccounts
 policies: Beleid

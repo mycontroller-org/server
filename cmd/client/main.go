@@ -13,6 +13,7 @@ import (
 	_ "github.com/mycontroller-org/server/v2/cmd/client/command/enable"
 	_ "github.com/mycontroller-org/server/v2/cmd/client/command/get"
 	_ "github.com/mycontroller-org/server/v2/cmd/client/command/reboot"
+	_ "github.com/mycontroller-org/server/v2/cmd/client/command/regenerate"
 	_ "github.com/mycontroller-org/server/v2/cmd/client/command/reload"
 	_ "github.com/mycontroller-org/server/v2/cmd/client/command/server"
 	_ "github.com/mycontroller-org/server/v2/cmd/client/command/set"

@@ -110,6 +110,8 @@ dialog:
   delete_title_node: למחוק צמתים?
   delete_title_schedule: למחוק לוחות זמנים?
   delete_title_service_account: למחוק חשבון שירות?
+  regenerate_token_heading: "ליצור מחדש את אסימון חשבון השירות?"
+  regenerate_token_msg: "פעולה זו משמידה את האסימון הנוכחי. כל מה שמשתמש בו יפסיק לעבוד. האסימון החדש מוצג פעם אחת."
   delete_title_user: למחוק משתמש?
   delete_title_policy: למחוק מדיניות?
   delete_title_source: למחוק מקורות?
@@ -898,6 +900,7 @@ service_account_copy_warning_msg: אסימון זה יוצג פעם אחת בל�
 service_account_barcode_help: סרוק ברקוד זה כדי להתחבר עם האסימון.
 show_barcode: "הצג ברקוד"
 hide_barcode: "הסתר ברקוד"
+regenerate_token: "יצירת אסימון מחדש"
 service_account_details: פרטי חשבון שירות
 service_accounts: חשבונות שירות
 policies: מדיניות

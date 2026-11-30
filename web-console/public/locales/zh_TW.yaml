@@ -110,6 +110,8 @@ dialog:
   delete_title_node: 刪除節點？
   delete_title_schedule: 刪除排程？
   delete_title_service_account: 刪除服務帳戶？
+  regenerate_token_heading: "重新產生服務帳戶權杖？"
+  regenerate_token_msg: "這會銷毀目前的權杖。正在使用它的項目將停止運作。新權杖只會顯示一次。"
   delete_title_user: 刪除使用者？
   delete_title_policy: 刪除原則？
   delete_title_source: 刪除來源？
@@ -898,6 +900,7 @@ service_account_copy_warning_msg: 此權杖只會顯示一次。系統不會儲�
 service_account_barcode_help: 掃描此條碼即可使用權杖登入。
 show_barcode: "顯示條碼"
 hide_barcode: "隱藏條碼"
+regenerate_token: "重新產生權杖"
 service_account_details: 服務帳戶詳細資料
 service_accounts: 服務帳戶
 policies: 原則

@@ -42,6 +42,30 @@ func singleGatewayPolicy() policyTY.Policy {
 	}
 }
 
+func TestAuthorizeBodyTargetsRegenerateNamesTheAccount(t *testing.T) {
+	a := apiWithPolicies(t, policyTY.Policy{
+		ID: "one-account",
+		Statements: []policyTY.Statement{{
+			Effect:    policyTY.EffectAllow,
+			Actions:   []string{policyTY.ActionUpdate},
+			Resources: []string{"serviceaccount:sa1"},
+		}},
+	})
+	subject := Subject{UserID: "u1"}
+
+	own := writeRequest(t, http.MethodPost, "/api/serviceaccount/regenerate", `{"id":"sa1"}`)
+	access := MapRequest(own)
+	if err := a.AuthorizeBodyTargets(subject, own, &access); err != nil {
+		t.Fatalf("update on serviceaccount:sa1 should allow regenerate, got %v", err)
+	}
+
+	other := writeRequest(t, http.MethodPost, "/api/serviceaccount/regenerate", `{"id":"sa2"}`)
+	access = MapRequest(other)
+	if err := a.AuthorizeBodyTargets(subject, other, &access); err == nil {
+		t.Fatal("regenerate of another account was allowed")
+	}
+}
+
 func writeRequest(t *testing.T, method, path, body string) *http.Request {
 	t.Helper()
 	r := httptest.NewRequest(method, path, strings.NewReader(body))

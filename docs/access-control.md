@@ -364,6 +364,7 @@ That matters because several endpoints name their targets in the **body**, not t
 | `DELETE /api/gateway`                     | `["gw1"]`           | `delete` on `gateway:gw1`  |
 | `POST /api/field`                         | `{"gatewayId":...}` | `update` on `field:<path>` |
 | `POST /api/action`                        | `[{"resource":…}]`  | `action` on each quick id  |
+| `POST /api/serviceaccount/regenerate`     | `{"id":"<id>"}`     | `update` on that account   |
 | `GET /api/action/node?id=a&id=b`          | –                   | `action` on **every** id   |
 | `GET /api/quickid?id=…`                   | –                   | `get` on each quick id     |
 | `GET`/`POST /api/metric`                  | quick id / tags     | `get` on the target field  |
@@ -379,6 +380,11 @@ own accounts. A principal with kind-wide `user` update (for example built-in `ad
 list, update, and delete service accounts for any user. The owner (`userId`) cannot be changed
 after create. To revoke a token without deleting it, disable the service account. To revoke all of
 someone else's access, disable the user.
+
+`POST /api/serviceaccount/regenerate` with `{"id":"<account id>"}` requires `update` on that
+service account. It destroys the current token (the old secret and any session issued from it
+stop working) and returns a new secret once. The response is the same shape as create
+(`id` and `token`). Update does not rotate the token.
 
 ### 6.2 List queries
 

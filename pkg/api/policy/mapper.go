@@ -116,7 +116,7 @@ func MapRequest(r *http.Request) RequestAccess {
 		return RequestAccess{Action: policyTY.ActionGet, Kind: policyTY.ResourceStatus, Resource: policyTY.ResourceStatus}
 	}
 
-	// generic /api/{resource}[/{id}|/enable|/disable|/reload|/create|/update|/upload/...]
+	// generic /api/{resource}[/{id}|/enable|/disable|/reload|/create|/update|/regenerate|/upload/...]
 	parts := strings.Split(path, "/")
 	if len(parts) == 0 || parts[0] == "" {
 		return RequestAccess{Skip: true}
@@ -137,7 +137,7 @@ func MapRequest(r *http.Request) RequestAccess {
 			action = policyTY.ActionReload
 		case "create":
 			action = policyTY.ActionCreate
-		case "update":
+		case "update", "regenerate":
 			action = policyTY.ActionUpdate
 		case "upload":
 			action = policyTY.ActionUpdate

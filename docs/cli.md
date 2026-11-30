@@ -20,6 +20,7 @@ This document describes the **MyController command-line client**: how to build i
 | `set` | Update a stored property, or set a live field value |
 | `delete` | Delete resources by id |
 | `enable` / `disable` | Enable or disable resources |
+| `regenerate` | Replace a service account token. The previous token stops working |
 | `reload` | Reload a gateway or virtual assistant |
 | `reboot` | Reboot a node |
 | `action` | Send a node or gateway action (reboot, reset, discover-nodes, …) |
@@ -197,7 +198,7 @@ myc get sa <alias> ci-bot --user alice
 
 `get user <alias> <username-or-id> policies` lists the policies attached to that user.
 
-`get service-account` lists accounts the caller can see. The secret token is never stored; it is shown only when the account is created. If the same name exists for more than one user, pass `--user`.
+`get service-account` lists accounts the caller can see. The secret token is never stored. It is shown when the account is created and when you regenerate it. If the same name exists for more than one user, pass `--user`.
 
 ### Add a user
 
@@ -246,7 +247,16 @@ myc update sa <alias> ci-bot --action get --resource "node:*"
 myc update sa <alias> ci-bot --clear-statements
 ```
 
-The owner and token are not changed. If the name is used by more than one user, pass `--user`. `--action`/`--resource` replace statements; `--clear-statements` removes them. Update exits `1` on error.
+The owner and token are not changed. If the name is used by more than one user, pass `--user`. `--action`/`--resource` replace statements; `--clear-statements` removes them. Update exits `1` on error. To destroy the token and print a new one, use `myc regenerate`.
+
+### Regenerate a service account token
+
+```bash
+myc regenerate service-account <alias> ci-bot
+myc regenerate sa <alias> ci-bot --user alice
+```
+
+This replaces the token. The previous secret stops working, including sessions already opened with it. The new token is printed once. Save it; it cannot be retrieved later. If the name is used by more than one user, pass `--user`.
 
 ---
 
@@ -407,7 +417,7 @@ Gateway, firmware, and data-repository HTTP APIs require an `id` on save; supply
 
 Apply of firmware writes **metadata only** (`id`, `description`, `labels`). The binary stays empty until `myc upload firmware`. Updating firmware metadata keeps the existing file. Replacing a firmware deletes the old file; upload again after replace.
 
-Adding or replacing a service account prints the secret token after the table. Save it immediately; it cannot be retrieved later. Replace issues a **new** token and keeps the same storage id. Merge updates name, description, expiry, and limits without rotating the token.
+Adding or replacing a service account prints the secret token after the table. Save it immediately; it cannot be retrieved later. Replace issues a **new** token and keeps the same storage id. Merge updates name, description, expiry, and limits without rotating the token. `myc regenerate service-account` rotates the token without replacing the account.
 
 Omit `username` / `userId` to create the account for the logged-in user. Set `username` or `userId` to create it for another user (requires user-admin rights).
 

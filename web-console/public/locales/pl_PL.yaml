@@ -110,6 +110,8 @@ dialog:
   delete_title_node: Usunąć węzły?
   delete_title_schedule: Usunąć harmonogramy?
   delete_title_service_account: Usunąć konto usługi?
+  regenerate_token_heading: "Wygenerować ponownie token konta usługi?"
+  regenerate_token_msg: "To unieważnia bieżący token. Wszystko, co go używa, przestanie działać. Nowy token zostanie pokazany tylko raz."
   delete_title_user: Usunąć użytkownika?
   delete_title_policy: Usunąć politykę?
   delete_title_source: Usunąć źródła?
@@ -898,6 +900,7 @@ service_account_copy_warning_msg: Ten token zostanie wyświetlony tylko raz. Nie
 service_account_barcode_help: "Zeskanuj ten kod, aby zalogować się tokenem."
 show_barcode: "Pokaż kod kreskowy"
 hide_barcode: "Ukryj kod kreskowy"
+regenerate_token: "Wygeneruj token ponownie"
 service_account_details: Szczegóły konta usługi
 service_accounts: Konta usług
 policies: Polityki

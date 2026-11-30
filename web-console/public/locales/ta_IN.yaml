@@ -110,6 +110,8 @@ dialog:
   delete_title_node: "நோடுகளை நீக்கவா?"
   delete_title_schedule: "அட்டவணைகளை நீக்கவா?"
   delete_title_service_account: "சேவைக் கணக்கு நீக்கவா?"
+  regenerate_token_heading: "சேவைக் கணக்கு டோக்கனை மீண்டும் உருவாக்கவா?"
+  regenerate_token_msg: "இது தற்போதைய டோக்கனை அழிக்கும். அதைப் பயன்படுத்துவது நின்றுவிடும். புதிய டோக்கன் ஒருமுறை மட்டும் காட்டப்படும்."
   delete_title_user: "பயனரை நீக்கவா?"
   delete_title_policy: "கொள்கை நீக்கவா?"
   delete_title_source: "சோர்ஸ்களை நீக்கவா?"
@@ -898,6 +900,7 @@ service_account_copy_warning_msg: "இந்த டோக்கன் ஒரு�
 service_account_barcode_help: டோக்கன் மூலம் உள்நுழைவு செய்ய இந்த பார்கோடை ஸ்கேன் செய்யுங்கள்.
 show_barcode: "பார்கோடைக் காட்டு"
 hide_barcode: "பார்கோடை மறை"
+regenerate_token: "டோக்கனை மீண்டும் உருவாக்கு"
 service_account_details: சேவைக் கணக்கு விவரம்
 service_accounts: சேவைக் கணக்குகள்
 policies: கொள்கைகள்
