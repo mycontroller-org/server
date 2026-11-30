@@ -110,6 +110,8 @@ dialog:
   delete_title_node: "Ștergeți nodurile?"
   delete_title_schedule: "Ștergeți programările?"
   delete_title_service_account: "Ștergeți contul de serviciu?"
+  regenerate_token_heading: "Regenerați tokenul contului de serviciu?"
+  regenerate_token_msg: "Aceasta distruge tokenul curent. Orice îl folosește nu va mai funcționa. Noul token este afișat o singură dată."
   delete_title_user: "Ștergeți utilizatorul?"
   delete_title_policy: "Ștergeți politica?"
   delete_title_source: "Ștergeți sursele?"
@@ -896,6 +898,7 @@ service_account_copy_warning_msg: Acest token va fi afișat o singură dată. Nu
 service_account_barcode_help: Scanați acest cod pentru a vă autentifica cu tokenul.
 show_barcode: "Afișează codul de bare"
 hide_barcode: "Ascunde codul de bare"
+regenerate_token: "Regenerare token"
 service_account_details: Detalii cont de serviciu
 service_accounts: Conturi de serviciu
 settings: Setări

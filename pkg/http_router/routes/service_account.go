@@ -22,6 +22,7 @@ func (h *Routes) registerServiceAccountRoutes() {
 	h.router.HandleFunc("/api/serviceaccount/{id}", h.getServiceAccount).Methods(http.MethodGet)
 	h.router.HandleFunc("/api/serviceaccount/create", h.createServiceAccount).Methods(http.MethodPost)
 	h.router.HandleFunc("/api/serviceaccount/update", h.updateServiceAccount).Methods(http.MethodPost)
+	h.router.HandleFunc("/api/serviceaccount/regenerate", h.regenerateServiceAccount).Methods(http.MethodPost)
 	h.router.HandleFunc("/api/serviceaccount/enable", h.enableServiceAccount).Methods(http.MethodPost)
 	h.router.HandleFunc("/api/serviceaccount/disable", h.disableServiceAccount).Methods(http.MethodPost)
 	h.router.HandleFunc("/api/serviceaccount", h.deleteServiceAccount).Methods(http.MethodDelete)
@@ -202,6 +203,28 @@ func (h *Routes) createServiceAccount(w http.ResponseWriter, r *http.Request) {
 	}
 
 	handlerUtils.PostSuccessResponse(w, generatedToken)
+}
+
+func (h *Routes) regenerateServiceAccount(w http.ResponseWriter, r *http.Request) {
+	body := &struct {
+		ID string `json:"id"`
+	}{}
+	if err := handlerUtils.LoadEntity(w, r, body); err != nil {
+		handlerUtils.WriteError(w, err)
+		return
+	}
+	// same owner check as update: a token acts as its owner, so rotating
+	// someone else's account is the same privilege escalation as creating one
+	if _, err := h.loadServiceAccount(r, body.ID); err != nil {
+		handlerUtils.WriteError(w, err)
+		return
+	}
+	generated, err := h.api.ServiceAccount().Regenerate(body.ID)
+	if err != nil {
+		handlerUtils.WriteError(w, err)
+		return
+	}
+	handlerUtils.PostSuccessResponse(w, generated)
 }
 
 func (h *Routes) enableServiceAccount(w http.ResponseWriter, r *http.Request) {

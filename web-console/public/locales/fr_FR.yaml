@@ -110,6 +110,8 @@ dialog:
   delete_title_node: "Supprimer les nœuds ?"
   delete_title_schedule: "Supprimer les planifications ?"
   delete_title_service_account: "Supprimer le compte de service ?"
+  regenerate_token_heading: "Régénérer le jeton du compte de service ?"
+  regenerate_token_msg: "Cela détruit le jeton actuel. Tout ce qui l'utilise cessera de fonctionner. Le nouveau jeton n'est affiché qu'une fois."
   delete_title_user: "Supprimer l'utilisateur ?"
   delete_title_policy: "Supprimer la politique ?"
   delete_title_source: "Supprimer les sources ?"
@@ -896,6 +898,7 @@ service_account_copy_warning_msg: Ce jeton ne s'affichera qu'une seule fois. Il 
 service_account_barcode_help: Scannez ce code-barres pour vous connecter avec le jeton.
 show_barcode: "Afficher le code-barres"
 hide_barcode: "Masquer le code-barres"
+regenerate_token: "Régénérer le jeton"
 service_account_details: Détails du compte de service
 service_accounts: Comptes de service
 settings: Paramètres

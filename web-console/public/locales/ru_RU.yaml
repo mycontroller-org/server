@@ -110,6 +110,8 @@ dialog:
   delete_title_node: Удалить узлы?
   delete_title_schedule: Удалить расписания?
   delete_title_service_account: Удалить служебную учётную запись?
+  regenerate_token_heading: "Создать токен служебной учётной записи заново?"
+  regenerate_token_msg: "Текущий токен будет уничтожен. Всё, что его использует, перестанет работать. Новый токен показывается один раз."
   delete_title_user: Удалить пользователя?
   delete_title_policy: Удалить политику?
   delete_title_source: Удалить источники?
@@ -898,6 +900,7 @@ service_account_copy_warning_msg: Этот токен будет показан 
 service_account_barcode_help: "Отсканируйте этот код, чтобы войти с токеном."
 show_barcode: "Показать штрихкод"
 hide_barcode: "Скрыть штрихкод"
+regenerate_token: "Создать токен заново"
 service_account_details: Сведения о служебной учётной записи
 service_accounts: Служебные учётные записи
 policies: Политики

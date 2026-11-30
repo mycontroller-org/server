@@ -82,6 +82,7 @@ class TabDetailsBase extends React.Component {
           <Grid sm={12} md={12} lg={12} xl={12}>
             {content}
           </Grid>
+          {this.props.footer ? <div style={{ marginTop: "16px" }}>{this.props.footer}</div> : null}
         </PageContent>
       </>
     )
@@ -101,6 +102,7 @@ TabDetailsBase.propTypes = {
   getDetailsFunc: PropTypes.func,
   showMetrics: PropTypes.bool,
   cardTitle: PropTypes.string,
+  footer: PropTypes.node,
 }
 
 // helper functions

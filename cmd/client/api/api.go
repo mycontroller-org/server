@@ -73,8 +73,9 @@ const (
 	API_POLICY_LIST   = "/api/policy"
 	API_POLICY_DELETE = "/api/policy"
 
-	API_SERVICE_ACCOUNT_LIST   = "/api/serviceaccount"
-	API_SERVICE_ACCOUNT_CREATE = "/api/serviceaccount/create"
-	API_SERVICE_ACCOUNT_UPDATE = "/api/serviceaccount/update"
-	API_SERVICE_ACCOUNT_DELETE = "/api/serviceaccount"
+	API_SERVICE_ACCOUNT_LIST       = "/api/serviceaccount"
+	API_SERVICE_ACCOUNT_CREATE     = "/api/serviceaccount/create"
+	API_SERVICE_ACCOUNT_UPDATE     = "/api/serviceaccount/update"
+	API_SERVICE_ACCOUNT_REGENERATE = "/api/serviceaccount/regenerate"
+	API_SERVICE_ACCOUNT_DELETE     = "/api/serviceaccount"
 )

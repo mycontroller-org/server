@@ -267,6 +267,7 @@ export const api = {
     get: (id) => newRequest(HTTP_VERBS.GET, "/serviceaccount/" + id, {}, {}),
     create: (data) => newRequest(HTTP_VERBS.POST, "/serviceaccount/create", {}, data),
     update: (data) => newRequest(HTTP_VERBS.POST, "/serviceaccount/update", {}, data),
+    regenerate: (data) => newRequest(HTTP_VERBS.POST, "/serviceaccount/regenerate", {}, data),
     enable: (data) => newRequest(HTTP_VERBS.POST, "/serviceaccount/enable", {}, data),
     disable: (data) => newRequest(HTTP_VERBS.POST, "/serviceaccount/disable", {}, data),
     delete: (data) => newRequest(HTTP_VERBS.DELETE, "/serviceaccount", {}, data),

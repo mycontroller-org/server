@@ -110,6 +110,8 @@ dialog:
   delete_title_node: "నోడ్‌లను తొలగించాలా?"
   delete_title_schedule: "షెడ్యూల్లను తొలగించాలా?"
   delete_title_service_account: "సర్వీస్ అకౌంట్ను తొలగించాలా?"
+  regenerate_token_heading: "సర్వీస్ అకౌంట్ టోకెన్‌ను మళ్లీ సృష్టించాలా?"
+  regenerate_token_msg: "ఇది ప్రస్తుత టోకెన్‌ను నాశనం చేస్తుంది. దాన్ని ఉపయోగించేవి పనిచేయవు. కొత్త టోకెన్ ఒక్కసారి మాత్రమే చూపబడుతుంది."
   delete_title_user: "వినియోగదారుని తొలగించాలా?"
   delete_title_policy: "పాలసీను తొలగించాలా?"
   delete_title_source: "సోర్స్‌లను తొలగించాలా?"
@@ -896,6 +898,7 @@ service_account_copy_warning_msg: ఈ టోకెన్ ఒక్కసార�
 service_account_barcode_help: టోకెన్తో లాగిన్ అవ్వడానికి ఈ బార్‌కోడ్ను స్కాన్ చేయండి.
 show_barcode: "బార్‌కోడ్ చూపించు"
 hide_barcode: "బార్‌కోడ్ దాచు"
+regenerate_token: "టోకెన్‌ను మళ్లీ సృష్టించు"
 service_account_details: సర్వీస్ అకౌంట్ వివరం
 service_accounts: సర్వీస్ అకౌంట్లు
 settings: సెట్టింగ్‌లు

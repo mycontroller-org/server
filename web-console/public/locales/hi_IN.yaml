@@ -110,6 +110,8 @@ dialog:
   delete_title_node: "नोड हटाएँ?"
   delete_title_schedule: "शेड्यूल हटाएँ?"
   delete_title_service_account: "सेवा खाता हटाएँ?"
+  regenerate_token_heading: "सेवा खाता टोकन फिर से बनाएँ?"
+  regenerate_token_msg: "यह वर्तमान टोकन को नष्ट कर देता है। जो इसका उपयोग करता है वह काम करना बंद कर देगा। नया टोकन एक बार दिखाया जाता है।"
   delete_title_user: "उपयोगकर्ता हटाएँ?"
   delete_title_policy: "नीति हटाएँ?"
   delete_title_source: "सोर्स हटाएँ?"
@@ -896,6 +898,7 @@ service_account_copy_warning_msg: यह टोकन केवल एक बा
 service_account_barcode_help: टोकन से लॉगिन करने के लिए इस बारकोड को स्कैन करें।
 show_barcode: "बारकोड दिखाएँ"
 hide_barcode: "बारकोड छिपाएँ"
+regenerate_token: "टोकन फिर से बनाएँ"
 service_account_details: सेवा खाता विवरण
 service_accounts: सेवा खाता
 settings: सेटिंग

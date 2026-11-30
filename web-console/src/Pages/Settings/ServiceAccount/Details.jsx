@@ -3,6 +3,7 @@ import TabDetailsBase from "../../../Components/BasePage/TabDetailsBase"
 import { Labels, Statements } from "../../../Components/DataDisplay/Label"
 import { LastSeen } from "../../../Components/Time/Time"
 import { api } from "../../../Service/Api"
+import RegenerateToken from "./RegenerateToken"
 
 const TabDetails = ({ resourceId, history }) => {
   return (
@@ -12,6 +13,7 @@ const TabDetails = ({ resourceId, history }) => {
       apiGetRecord={api.serviceAccount.get}
       getDetailsFunc={getDetailsFuncImpl}
       cardTitle="details"
+      footer={<RegenerateToken id={resourceId} />}
     />
   )
 }

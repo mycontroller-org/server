@@ -185,6 +185,44 @@ func (st *ServiceAccountAPI) Create(newToken *svcAccountTY.ServiceAccount) (*svc
 	return &svcAccountTY.CreateAccountResponse{ID: newToken.ID, Token: generatedToken.GetTokenWithID()}, nil
 }
 
+// Regenerate replaces the stored token. The previous secret stops working,
+// including sessions already issued from it, because those sessions carry the
+// old token id. The new secret is returned once and is not stored.
+func (st *ServiceAccountAPI) Regenerate(id string) (*svcAccountTY.CreateAccountResponse, error) {
+	if id == "" {
+		return nil, errors.New("id should not be empty")
+	}
+	account, err := st.GetByID(id)
+	if err != nil {
+		return nil, err
+	}
+	oldTokenID := account.Token.ID
+
+	generated := svcAccountTY.GetNewToken()
+	hashedToken, err := hashed.GenerateHash(generated.Token)
+	if err != nil {
+		return nil, fmt.Errorf("error on generating hash:%s", err.Error())
+	}
+	account.Token = svcAccountTY.Token{ID: generated.ID, Token: hashedToken}
+
+	filters := []storageTY.Filter{{Key: types.KeyID, Value: account.ID}}
+	// write directly: rotating a token must not depend on statement validation
+	if err := st.storage.Upsert(types.EntityServiceAccount, &account, filters); err != nil {
+		return nil, err
+	}
+
+	// Drop the old id only after the row no longer contains it. A request that
+	// misses the cache reloads storage and must not put the old token back.
+	// Do not invalidate by entity id: that would also drop the new token.
+	pac := policyAPI.New(st.ctx, st.logger, st.storage)
+	if oldTokenID != "" && oldTokenID != account.Token.ID {
+		pac.NotifyTokenDeleted("", oldTokenID)
+	}
+	pac.NotifyTokenUpdated(&account)
+
+	return &svcAccountTY.CreateAccountResponse{ID: account.ID, Token: generated.GetTokenWithID()}, nil
+}
+
 func (st *ServiceAccountAPI) Import(data interface{}) error {
 	input, ok := data.(svcAccountTY.ServiceAccount)
 	if !ok {

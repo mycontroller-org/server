@@ -110,6 +110,8 @@ dialog:
   delete_title_node: "Eliminare i nodi?"
   delete_title_schedule: "Eliminare le pianificazioni?"
   delete_title_service_account: "Eliminare l'account di servizio?"
+  regenerate_token_heading: "Rigenerare il token dell'account di servizio?"
+  regenerate_token_msg: "Questo distrugge il token attuale. Tutto ciò che lo usa smetterà di funzionare. Il nuovo token viene mostrato una sola volta."
   delete_title_user: "Eliminare l'utente?"
   delete_title_policy: "Eliminare la Policy?"
   delete_title_source: "Eliminare le sorgenti?"
@@ -896,6 +898,7 @@ service_account_copy_warning_msg: Questo token verrà mostrato una sola volta. N
 service_account_barcode_help: Acquisire questo codice a barre per accedere con il token.
 show_barcode: "Mostra codice a barre"
 hide_barcode: "Nascondi codice a barre"
+regenerate_token: "Rigenera token"
 service_account_details: Dettagli account di servizio
 service_accounts: Account di servizio
 settings: Impostazioni

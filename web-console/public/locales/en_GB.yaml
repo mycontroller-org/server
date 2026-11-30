@@ -110,6 +110,8 @@ dialog:
   delete_title_node: "Delete nodes?"
   delete_title_schedule: "Delete schedules?"
   delete_title_service_account: "Delete service account?"
+  regenerate_token_heading: "Regenerate service account token?"
+  regenerate_token_msg: "This destroys the current token. Anything using it stops working. The new token is shown once."
   delete_title_user: "Delete user?"
   delete_title_policy: "Delete policy?"
   delete_title_source: "Delete sources?"
@@ -896,6 +898,7 @@ service_account_copy_warning_msg: This token will only be displayed once. It wil
 service_account_barcode_help: Scan this barcode to log in with the token.
 show_barcode: "Show barcode"
 hide_barcode: "Hide barcode"
+regenerate_token: "Regenerate token"
 service_account_details: Service Account Details
 service_accounts: Service Accounts
 settings: Settings

@@ -29,6 +29,21 @@ func (c *Client) UpdateServiceAccount(account *svcAccountTY.ServiceAccount) erro
 	return err
 }
 
+func (c *Client) RegenerateServiceAccount(id string) (*svcAccountTY.CreateAccountResponse, error) {
+	if strings.TrimSpace(id) == "" {
+		return nil, fmt.Errorf("id is required")
+	}
+	res, err := c.executeJson(API_SERVICE_ACCOUNT_REGENERATE, http.MethodPost, nil, nil, map[string]string{"id": id}, http.StatusOK)
+	if err != nil {
+		return nil, err
+	}
+	created := &svcAccountTY.CreateAccountResponse{}
+	if err := json.Unmarshal(res.Body, created); err != nil {
+		return nil, err
+	}
+	return created, nil
+}
+
 func (c *Client) FindServiceAccount(id, name, userRef string) (*svcAccountTY.ServiceAccount, error) {
 	if id != "" {
 		item := &svcAccountTY.ServiceAccount{}

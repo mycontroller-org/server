@@ -110,6 +110,8 @@ dialog:
   delete_title_node: "നോഡുകൾ ഇല്ലാതാക്കണോ?"
   delete_title_schedule: "ഷെഡ്യൂൾകൾ ഇല്ലാതാക്കണോ?"
   delete_title_service_account: "സർവീസ് അക്കൗണ്ട് ഇല്ലാതാക്കണോ?"
+  regenerate_token_heading: "സർവീസ് അക്കൗണ്ട് ടോക്കൺ വീണ്ടും സൃഷ്ടിക്കണോ?"
+  regenerate_token_msg: "ഇത് നിലവിലെ ടോക്കൺ നശിപ്പിക്കുന്നു. അത് ഉപയോഗിക്കുന്നത് പ്രവർത്തിക്കില്ല. പുതിയ ടോക്കൺ ഒരിക്കൽ മാത്രം കാണിക്കും."
   delete_title_user: "ഉപയോക്താവിനെ ഇല്ലാതാക്കണോ?"
   delete_title_policy: "പോളിസി ഇല്ലാതാക്കണോ?"
   delete_title_source: "സോഴ്‌സുകൾ ഇല്ലാതാക്കണോ?"
@@ -896,6 +898,7 @@ service_account_copy_warning_msg: ഈ ടോക്കൺ ഒരിക്കൽ �
 service_account_barcode_help: ടോക്കൺ ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യാൻ ഈ ബാർകോഡ് സ്കാൻ ചെയ്യുക.
 show_barcode: "ബാർകോഡ് കാണിക്കുക"
 hide_barcode: "ബാർകോഡ് മറയ്ക്കുക"
+regenerate_token: "ടോക്കൺ വീണ്ടും സൃഷ്ടിക്കുക"
 service_account_details: സർവീസ് അക്കൗണ്ട് വിശദാംശം
 service_accounts: സർവീസ് അക്കൗണ്ട്കൾ
 settings: ക്രമീകരണങ്ങൾ
