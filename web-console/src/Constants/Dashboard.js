@@ -5,18 +5,16 @@ export const DashboardType = {
   Mobile: "mobile",
 }
 
-// Who the signed-in user is on one dashboard. Legacy is a dashboard saved
-// before ownership, still visible to anyone whose policy allows it.
+// Who the signed-in user is on one dashboard.
 export const DashboardAccess = {
   None: "none",
-  Legacy: "legacy",
   Owner: "owner",
   Write: "write",
   Read: "read",
 }
 
-// Both ids win over the username. A dashboard saved before ids existed still
-// matches the username, until a save or a rename stores the id.
+// Both ids win over the username. A row that only has a username still
+// matches that username, until a save or a rename stores the id.
 const sameDashboardPerson = (id, name, userId, username) => {
   const storedId = (id || "").trim()
   const callerId = (userId || "").trim()
@@ -35,7 +33,7 @@ export const dashboardRole = (dashboard, username, userId) => {
   const owner = (dashboard.owner || "").trim()
   const ownerId = (dashboard.ownerId || "").trim()
   if (!owner && !ownerId) {
-    return DashboardAccess.Legacy
+    return DashboardAccess.None
   }
   if (sameDashboardPerson(ownerId, owner, userId, username)) {
     return DashboardAccess.Owner
@@ -52,12 +50,12 @@ export const dashboardRole = (dashboard, username, userId) => {
 
 export const canWriteDashboard = (dashboard, username, userId) => {
   const role = dashboardRole(dashboard, username, userId)
-  return role === DashboardAccess.Legacy || role === DashboardAccess.Owner || role === DashboardAccess.Write
+  return role === DashboardAccess.Owner || role === DashboardAccess.Write
 }
 
 export const canDeleteDashboard = (dashboard, username, userId) => {
   const role = dashboardRole(dashboard, username, userId)
-  return role === DashboardAccess.Legacy || role === DashboardAccess.Owner
+  return role === DashboardAccess.Owner
 }
 
 export const GridBreakPoints = { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 }

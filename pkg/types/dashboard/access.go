@@ -30,14 +30,11 @@ type Share struct {
 }
 
 // Visible reports whether the caller may see this dashboard.
-// A dashboard with an empty owner and owner id is a legacy document and stays
-// visible to anyone who already passed the dashboard policy check.
+// A dashboard with no owner is hidden. Upgrade 2.3.0-2 assigns an owner
+// to dashboards saved before ownership existed.
 func Visible(cfg *Config, userID, username string) bool {
 	if cfg == nil || !namedCaller(userID, username) {
 		return false
-	}
-	if legacy(cfg) {
-		return true
 	}
 	if personMatch(cfg.OwnerID, cfg.Owner, userID, username) {
 		return true
@@ -51,12 +48,11 @@ func Visible(cfg *Config, userID, username string) bool {
 }
 
 // CanWrite reports whether the caller may change the dashboard content.
-// Legacy documents (empty owner and owner id) stay editable by anyone the policy allows.
 func CanWrite(cfg *Config, userID, username string) bool {
 	if cfg == nil || !namedCaller(userID, username) {
 		return false
 	}
-	if legacy(cfg) || personMatch(cfg.OwnerID, cfg.Owner, userID, username) {
+	if personMatch(cfg.OwnerID, cfg.Owner, userID, username) {
 		return true
 	}
 	for _, share := range cfg.Shares {
@@ -73,7 +69,7 @@ func CanDelete(cfg *Config, userID, username string) bool {
 	if cfg == nil || !namedCaller(userID, username) {
 		return false
 	}
-	return legacy(cfg) || personMatch(cfg.OwnerID, cfg.Owner, userID, username)
+	return personMatch(cfg.OwnerID, cfg.Owner, userID, username)
 }
 
 // SameShares reports whether both lists carry the same users and write flags, in order.
@@ -115,10 +111,6 @@ func ApplyOwnership(stored *Config, incoming *Config, callerID, caller string) e
 		return nil
 	}
 
-	if legacy(stored) {
-		return claimLegacy(stored, incoming, callerID, caller)
-	}
-
 	if !CanWrite(stored, callerID, caller) {
 		if Visible(stored, callerID, caller) {
 			return ErrDashboardReadOnly
@@ -153,27 +145,6 @@ func ApplyOwnership(stored *Config, incoming *Config, callerID, caller string) e
 	if SameShares(shares, stored.Shares) {
 		incoming.Shares = cloneShares(stored.Shares)
 		return nil
-	}
-	incoming.Shares = shares
-	return nil
-}
-
-func claimLegacy(stored *Config, incoming *Config, callerID, caller string) error {
-	requested := strings.TrimSpace(incoming.Owner)
-	if requested == "" {
-		incoming.Owner = ""
-		incoming.OwnerID = ""
-		incoming.Shares = cloneShares(stored.Shares)
-		return nil
-	}
-	if requested != caller {
-		return ErrOwnerMismatch
-	}
-	incoming.Owner = caller
-	incoming.OwnerID = callerID
-	shares, err := sanitizeShares(incoming.Shares, caller)
-	if err != nil {
-		return err
 	}
 	incoming.Shares = shares
 	return nil
@@ -315,10 +286,6 @@ func cloneShares(in []Share) []Share {
 	out := make([]Share, len(in))
 	copy(out, in)
 	return out
-}
-
-func legacy(cfg *Config) bool {
-	return cfg != nil && strings.TrimSpace(cfg.Owner) == "" && strings.TrimSpace(cfg.OwnerID) == ""
 }
 
 func namedCaller(userID, username string) bool {

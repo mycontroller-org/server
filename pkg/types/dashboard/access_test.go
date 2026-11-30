@@ -27,11 +27,11 @@ func TestVisibleAndWrite(t *testing.T) {
 		t.Fatal("stranger should not see the dashboard")
 	}
 
-	legacy := &Config{}
-	if !Visible(legacy, "", "dave") || !CanWrite(legacy, "", "dave") || !CanDelete(legacy, "", "dave") {
-		t.Fatal("legacy dashboard stays open to a named caller")
+	unowned := &Config{}
+	if Visible(unowned, "", "dave") || CanWrite(unowned, "", "dave") || CanDelete(unowned, "", "dave") {
+		t.Fatal("a dashboard with no owner is hidden")
 	}
-	if Visible(legacy, "", " ") || CanWrite(owned, "", "") {
+	if Visible(unowned, "", " ") || CanWrite(owned, "", "") {
 		t.Fatal("blank username has no access")
 	}
 }
@@ -104,28 +104,15 @@ func TestApplyOwnershipUpdate(t *testing.T) {
 	}
 }
 
-func TestApplyOwnershipLegacy(t *testing.T) {
+func TestApplyOwnershipRejectsUnowned(t *testing.T) {
 	stored := &Config{Title: "old"}
-
-	widgetSave := &Config{Title: "layout", Owner: "", Shares: []Share{{Username: "bob", Write: true}}}
-	if err := ApplyOwnership(stored, widgetSave, "", "alice"); err != nil {
-		t.Fatal(err)
+	incoming := &Config{Title: "layout", Owner: "alice", Shares: []Share{{Username: "bob", Write: true}}}
+	err := ApplyOwnership(stored, incoming, "id-alice", "alice")
+	if !errors.Is(err, ErrDashboardDenied) {
+		t.Fatalf("unowned dashboard: %v", err)
 	}
-	if widgetSave.Owner != "" || widgetSave.Shares != nil || widgetSave.Title != "layout" {
-		t.Fatalf("widget save claimed the dashboard: %+v", widgetSave)
-	}
-
-	claim := &Config{Owner: "alice", Shares: []Share{{Username: "bob", Write: false}}}
-	if err := ApplyOwnership(stored, claim, "id-alice", "alice"); err != nil {
-		t.Fatal(err)
-	}
-	if claim.Owner != "alice" || claim.OwnerID != "id-alice" || len(claim.Shares) != 1 {
-		t.Fatalf("claim %+v", claim)
-	}
-
-	err := ApplyOwnership(stored, &Config{Owner: "bob"}, "", "alice")
-	if !errors.Is(err, ErrOwnerMismatch) {
-		t.Fatalf("mismatch: %v", err)
+	if incoming.Title != "layout" {
+		t.Fatal("denied save changed the title")
 	}
 }
 

@@ -43,8 +43,8 @@ func (h *Routes) listDashboards(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Ownership is not a storage column the list filter can express (owner OR
-	// share, plus legacy rows). Load the policy-scoped rows, then keep the ones
-	// this user may see, then apply the requested page.
+	// share). Load the policy-scoped rows, then keep the ones this user may
+	// see, then apply the requested page.
 	all := make([]dashboardTY.Config, 0)
 	fetchPage := &storageTY.Pagination{Limit: -1, Offset: 0, SortBy: page.SortBy}
 	if _, err = h.storage.Find(types.EntityDashboard, &all, filters, fetchPage); err != nil {

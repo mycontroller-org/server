@@ -132,8 +132,8 @@ func (u *UserAPI) Save(user *userTY.User) error {
 			return err
 		}
 	}
-	// Dashboards remember the username. Move them before the account itself
-	// changes, so a failed write leaves the old name in both places.
+	// Move dashboards before the user row so a reused username cannot observe
+	// the new account first. A retry matches those rows by user id.
 	if !isNew {
 		oldName := strings.TrimSpace(existing.Username)
 		newName := strings.TrimSpace(user.Username)

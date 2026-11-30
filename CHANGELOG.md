@@ -39,7 +39,7 @@ Draft for **2.3.0** (`versions.txt`). Compared to [v2.2.0](https://github.com/my
 - Sleeping queue tab skips `/api/gateway-sleeping-queue` when the gateway is disabled or the node has `sleep_queue_disabled` (avoids the 2s timeout).
 - Successful **login** clears notification drawer and toasters. Failed `/user/login` is not added as an interceptor alert. Page refresh does not wipe other alerts.
 - The web console dashboard list skips phone screens (`type: mobile`). Those screens stay on the server for the mobile app. Desktop dashboards, including ones with no type, are unchanged.
-- A dashboard is listed only for its owner and for users named under Share with. Dashboards saved before this change have no owner and stay visible to anyone whose policy allows them, until someone saves dashboard settings and becomes the owner. Renaming a user keeps the dashboards they own and the shares that name them. Deleting a user removes their share rows; dashboards they owned stay stored and are visible to nobody. `GET /api/quickid` returns the resources the caller may read and omits the ones they may not, instead of failing the whole request.
+- A dashboard is listed only for its owner and for users named under Share with. Renaming a user keeps the dashboards they own and the shares that name them. Deleting a user removes their share rows; dashboards they owned stay stored and are visible to nobody. `GET /api/quickid` returns the resources the caller may read and omits the ones they may not, instead of failing the whole request.
 
 ### Fixed
 
@@ -54,6 +54,7 @@ Draft for **2.3.0** (`versions.txt`). Compared to [v2.2.0](https://github.com/my
 
 - No data migration is required for `createdOn`. Existing resources keep a zero timestamp.
 - User and service account `disabled` becomes `enabled` (upgrade `2.3.0-1`). Existing accounts stay usable.
+- Dashboards saved with no owner are assigned to an admin user (upgrade `2.3.0-2`). If several users have the admin policy, the user named `admin` is chosen, otherwise the earliest created admin. Other users no longer see those dashboards until that owner shares them. A dashboard that already names an owner keeps that owner; a missing owner id is filled in when the user still exists.
 
 ---
 

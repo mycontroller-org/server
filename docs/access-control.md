@@ -471,7 +471,7 @@ The policy check still runs first. **Write** does not grant an action the user's
 
 `favorite` and `disabled` are fields on the dashboard document, shared by everyone who can see it.
 
-Dashboards saved before ownership have an empty `owner`. They stay visible to anyone whose policy allows that dashboard. The next time someone saves **dashboard settings**, that user becomes the owner and other people lose it unless they are added under Share with. Saving a widget layout does not take ownership.
+Upgrade `2.3.0-2` assigns every dashboard that has no owner to an admin user. If several accounts have the admin policy, the username `admin` is used when it is one of them; otherwise the earliest created admin is used. A disabled admin is used only when every admin is disabled. When the installation has a single user and that user does not have the admin policy, that user receives the dashboards. If several users exist and none has the admin policy, startup stops instead of hiding the dashboards. A dashboard that already has an owner keeps that owner. If it has a username and no owner id, the upgrade stores the matching user id.
 
 `type: mobile` is a phone screen from the mobile app. The web console does not list those, so share them only if a client can edit that document. The mobile app lists `type: mobile` dashboards the caller owns or that were shared with them. Both clients use `GET /api/dashboard`.
 

@@ -25,9 +25,7 @@ type Config struct {
 	Disabled    bool                 `json:"disabled" yaml:"disabled"`
 	Labels      cmap.CustomStringMap `json:"labels" yaml:"labels"`
 	Widgets     []Widget             `json:"widgets" yaml:"widgets"`
-	// Owner is the username of the owner. Together with an empty OwnerID it
-	// marks a dashboard saved before ownership: anyone the policy allows can
-	// see it, until a settings save claims it.
+	// Owner is the username of the owner.
 	Owner string `json:"owner" yaml:"owner"`
 	// OwnerID is the owning user's id. Access follows this id so a username
 	// change does not orphan the dashboard or give it to a new account.

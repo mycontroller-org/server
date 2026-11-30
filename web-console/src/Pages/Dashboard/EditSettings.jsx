@@ -8,8 +8,7 @@ const EditSettings = ({ showEditSettings, dashboard, onCancel, /*onChange,*/ onS
   const { t } = useTranslation()
 
   const save = (data) => {
-    // Saving settings on a dashboard that has no owner claims it for this user.
-    // Widget saves do not come through here, so they do not claim it.
+    // Record the signed-in owner. The server rejects a different owner.
     if (canManageShares && username) {
       data.owner = username
       if (userId) {

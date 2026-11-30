@@ -33,9 +33,7 @@ func Sort(entities []interface{}, pagination *storageTY.Pagination) ([]interface
 
 	if pagination.Limit > 0 {
 		posStart := pagination.Offset
-		// The dashboard list pages this slice with the client offset. A negative
-		// offset, or one past the last row, is not a slice range: it panics or,
-		// before this guard, returned every row.
+		// A negative offset, or one past the last row, is not a valid slice range.
 		if posStart < 0 || posStart >= entitiesCount {
 			return entities[:0], entitiesCount
 		}
