@@ -1,6 +1,7 @@
 package policy
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -13,7 +14,8 @@ import (
 // AuthorizeQuickIDRequest enforces access for GET /api/quickid?id=...
 // Bare "quickid" in a policy only opens the API; each requested id is checked
 // against the underlying resource (field:/node:/…), including device-tree cascade.
-// Any denied id fails the whole request (403).
+// A denied id is dropped from the query so the caller still receives the
+// resources they may see. The request fails only when every id is denied.
 func (a *API) AuthorizeQuickIDRequest(subject Subject, r *http.Request) error {
 	ids := r.URL.Query()["id"]
 	if len(ids) == 0 {
@@ -21,22 +23,49 @@ func (a *API) AuthorizeQuickIDRequest(subject Subject, r *http.Request) error {
 		return a.Allowed(subject, policyTY.ActionGet, policyTY.ResourceQuickID)
 	}
 
-	// Optional coarse gate: if the principal has neither quickid nor any device access,
-	// fail fast. Prefer per-id checks so "quickid" alone cannot leak denied fields.
+	allowed, denied, err := a.FilterQuickIDs(subject, ids)
+	if err != nil {
+		return err
+	}
+	if len(allowed) == 0 {
+		if denied > 0 {
+			return fmt.Errorf("quickid: %w", ErrAccessDenied)
+		}
+		return a.Allowed(subject, policyTY.ActionGet, policyTY.ResourceQuickID)
+	}
+	if denied > 0 {
+		q := r.URL.Query()
+		q.Del("id")
+		for _, id := range allowed {
+			q.Add("id", id)
+		}
+		r.URL.RawQuery = q.Encode()
+	}
+	return nil
+}
+
+// FilterQuickIDs returns the ids subject may read. Blank ids are skipped.
+// A malformed id fails the call. Denied ids are counted and omitted.
+func (a *API) FilterQuickIDs(subject Subject, ids []string) (allowed []string, denied int, err error) {
 	for _, quickID := range ids {
 		quickID = strings.TrimSpace(quickID)
 		if quickID == "" {
 			continue
 		}
-		res, err := ResourceFromQuickID(quickID)
-		if err != nil {
-			return err
+		res, resErr := ResourceFromQuickID(quickID)
+		if resErr != nil {
+			return nil, 0, resErr
 		}
-		if err := a.Allowed(subject, policyTY.ActionGet, res); err != nil {
-			return fmt.Errorf("quickid %s: %w", quickID, err)
+		if allowErr := a.Allowed(subject, policyTY.ActionGet, res); allowErr != nil {
+			if !errors.Is(allowErr, ErrAccessDenied) {
+				return nil, 0, allowErr
+			}
+			denied++
+			continue
 		}
+		allowed = append(allowed, quickID)
 	}
-	return nil
+	return allowed, denied, nil
 }
 
 // ResourceFromQuickID maps a quick id (e.g. field:gw.n.s.f) to a policy resource string.

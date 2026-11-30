@@ -27,6 +27,7 @@ export const FieldType = {
   ColorBox: "color_box",
   ThresholdsColor: "thresholds_color",
   DynamicArray: "dynamic_array",
+  DashboardShares: "dashboard_shares",
   ConditionsArrayMap: "conditions_array_map",
   Divider: "divider",
   Select: "select",

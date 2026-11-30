@@ -145,6 +145,10 @@ drop_down_position: מיקום תפריט נפתח
 duration: משך
 edit: ערוך
 edit_dashboard_settings: ערוך הגדרות לוח מחוונים
+share_with: "שיתוף עם"
+share_with_help: "הקלידו שם משתמש. אין רשימה. כתיבה מאפשרת לשנות את לוח המחוונים. בלי סימון אפשר רק לצפות."
+share_with_invalid: "הקלידו כל שם משתמש פעם אחת, בלי רווחים. אל תשתמשו בשם שלכם."
+share_write: "כתיבה"
 edit_widget_settings: "ערוך הגדרות ווידג'ט"
 email: דוא״ל
 edit_statement: ערוך הצהרה

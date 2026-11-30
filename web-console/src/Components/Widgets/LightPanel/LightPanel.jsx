@@ -152,44 +152,49 @@ class LightPanel extends React.Component {
 
     const fieldItems = []
 
-    // add power switch
-    fieldItems.push(
-      <WrapItem
-        key={"power-switch"}
-        Icon={PowerOffIcon}
-        iconTooltip="Power"
-        field={
-          <Switch
-            id={`rgb-panel-power-${getValue(resources, "power.id", "id")}`}
-            aria-label={`rgb-panel-power-${getValue(resources, "power.id", "id")}`}
-            onChange={(newState) => this.onChange(nameQuickIdMap, "power", newState)}
-            isChecked={power}
-          />
-        }
-      />
-    )
+    // Only fields the quick id call returned. A denied resource is omitted.
+    if (resources.power) {
+      fieldItems.push(
+        <WrapItem
+          key={"power-switch"}
+          Icon={PowerOffIcon}
+          iconTooltip="Power"
+          field={
+            <Switch
+              id={`rgb-panel-power-${getValue(resources, "power.id", "id")}`}
+              aria-label={`rgb-panel-power-${getValue(resources, "power.id", "id")}`}
+              onChange={(newState) => this.onChange(nameQuickIdMap, "power", newState)}
+              isChecked={power}
+            />
+          }
+        />
+      )
+    }
 
-    // add brightness
-    fieldItems.push(
-      <WrapItem
-        key={"brightness"}
-        Icon={AdjustIcon}
-        iconTooltip="Brightness"
-        field={
-          <SimpleSlider
-            className="slider-brightness"
-            id={"brightness"}
-            onChange={(newValue) => {
-              this.onChange(nameQuickIdMap, "brightness", Math.round(newValue))
-            }}
-            value={brightness}
-          />
-        }
-      />
-    )
+    if (resources.brightness) {
+      fieldItems.push(
+        <WrapItem
+          key={"brightness"}
+          Icon={AdjustIcon}
+          iconTooltip="Brightness"
+          field={
+            <SimpleSlider
+              className="slider-brightness"
+              id={"brightness"}
+              onChange={(newValue) => {
+                this.onChange(nameQuickIdMap, "brightness", Math.round(newValue))
+              }}
+              value={brightness}
+            />
+          }
+        />
+      )
+    }
 
-    // add cw, ww color temperature
-    if (lightType === LightType.CWWW || lightType === LightType.RGBCWWW || lightType === LightType.RGBCW) {
+    if (
+      resources.colorTemperature &&
+      (lightType === LightType.CWWW || lightType === LightType.RGBCWWW || lightType === LightType.RGBCW)
+    ) {
       fieldItems.push(
         <WrapItem
           key="color-temp"
@@ -211,9 +216,8 @@ class LightPanel extends React.Component {
       )
     }
 
-    // add RGB color selection
     if (lightType === LightType.RGB || lightType === LightType.RGBCW || lightType === LightType.RGBCWWW) {
-      if (rgbComponent === RGBComponentType.ColorPickerQuick) {
+      if (resources.rgb && rgbComponent === RGBComponentType.ColorPickerQuick) {
         fieldItems.push(
           <WrapItem
             key="color"
@@ -231,7 +235,7 @@ class LightPanel extends React.Component {
             }
           />
         )
-      } else if (rgbComponent === RGBComponentType.HueSlider) {
+      } else if (resources.hue && rgbComponent === RGBComponentType.HueSlider) {
         fieldItems.push(
           <WrapItem
             key="color"
@@ -250,8 +254,7 @@ class LightPanel extends React.Component {
         )
       }
 
-      if (fieldIds.saturation && fieldIds.saturation !== "") {
-        // add saturation slider
+      if (resources.saturation && fieldIds.saturation && fieldIds.saturation !== "") {
         fieldItems.push(
           <WrapItem
             key="saturation"

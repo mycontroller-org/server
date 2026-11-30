@@ -145,6 +145,10 @@ drop_down_position: Drop Down Position
 duration: Duration
 edit: Edit
 edit_dashboard_settings: Edit Dashboard Settings
+share_with: "Share with"
+share_with_help: "Type a username. There is no user list. Write lets that person change the dashboard. Without it, they can only view it."
+share_with_invalid: "Enter each username once, with no spaces. Do not use your own username."
+share_write: "Write"
 edit_widget_settings: Edit Widget Settings
 email: Email
 enable: Enable

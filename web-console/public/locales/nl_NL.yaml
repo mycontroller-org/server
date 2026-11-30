@@ -145,6 +145,10 @@ drop_down_position: Positie van de keuzelijst
 duration: Duur
 edit: Bewerken
 edit_dashboard_settings: Dashboardinstellingen bewerken
+share_with: "Delen met"
+share_with_help: "Typ een gebruikersnaam. Geen lijst. Schrijven laat die persoon het dashboard wijzigen. Zonder vinkje kan die alleen kijken."
+share_with_invalid: "Voer elke gebruikersnaam één keer in, zonder spaties. Niet uw eigen naam."
+share_write: "Schrijven"
 edit_widget_settings: Widgetinstellingen bewerken
 email: E-mail
 edit_statement: Instructie bewerken

@@ -8,7 +8,11 @@ import (
 
 // dashboard types
 const (
+	// TypeDesktop is a web-console grid. An empty type is treated as desktop.
 	TypeDesktop = "desktop"
+	// TypeMobile is a phone screen from the mobile app. The web console does
+	// not list these. Ownership and shares still apply.
+	TypeMobile = "mobile"
 )
 
 // Config for dashboard
@@ -21,8 +25,17 @@ type Config struct {
 	Disabled    bool                 `json:"disabled" yaml:"disabled"`
 	Labels      cmap.CustomStringMap `json:"labels" yaml:"labels"`
 	Widgets     []Widget             `json:"widgets" yaml:"widgets"`
-	CreatedOn   time.Time            `json:"createdOn" yaml:"createdOn"`
-	ModifiedOn  time.Time            `json:"modifiedOn" yaml:"modifiedOn"`
+	// Owner is the username of the owner. Together with an empty OwnerID it
+	// marks a dashboard saved before ownership: anyone the policy allows can
+	// see it, until a settings save claims it.
+	Owner string `json:"owner" yaml:"owner"`
+	// OwnerID is the owning user's id. Access follows this id so a username
+	// change does not orphan the dashboard or give it to a new account.
+	OwnerID string `json:"ownerId" yaml:"ownerId"`
+	// Shares lists other users who may see this dashboard.
+	Shares     []Share   `json:"shares" yaml:"shares"`
+	CreatedOn  time.Time `json:"createdOn" yaml:"createdOn"`
+	ModifiedOn time.Time `json:"modifiedOn" yaml:"modifiedOn"`
 }
 
 // Widget details

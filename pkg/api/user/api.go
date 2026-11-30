@@ -10,6 +10,7 @@ import (
 	policyAPI "github.com/mycontroller-org/server/v2/pkg/api/policy"
 	svcAccountAPI "github.com/mycontroller-org/server/v2/pkg/api/service_account"
 	types "github.com/mycontroller-org/server/v2/pkg/types"
+	dashboardTY "github.com/mycontroller-org/server/v2/pkg/types/dashboard"
 	policyTY "github.com/mycontroller-org/server/v2/pkg/types/policy"
 	svcAccountTY "github.com/mycontroller-org/server/v2/pkg/types/service_account"
 	userTY "github.com/mycontroller-org/server/v2/pkg/types/user"
@@ -131,6 +132,17 @@ func (u *UserAPI) Save(user *userTY.User) error {
 			return err
 		}
 	}
+	// Dashboards remember the username. Move them before the account itself
+	// changes, so a failed write leaves the old name in both places.
+	if !isNew {
+		oldName := strings.TrimSpace(existing.Username)
+		newName := strings.TrimSpace(user.Username)
+		if oldName != "" && newName != "" && oldName != newName {
+			if err := u.syncDashboardUser(user.ID, oldName, newName, false); err != nil {
+				return err
+			}
+		}
+	}
 
 	if err := u.storage.Upsert(types.EntityUser, user, filters); err != nil {
 		return err
@@ -143,6 +155,25 @@ func (u *UserAPI) Save(user *userTY.User) error {
 // owner is gone can never authenticate, so keeping it only leaves clutter (and a
 // credential that would come back to life if the user id were ever reused).
 func (u *UserAPI) Delete(IDs []string) (int64, error) {
+	users := make([]userTY.User, 0, len(IDs))
+	for _, id := range IDs {
+		user, err := u.GetByID(id)
+		if errors.Is(err, storageTY.ErrNoDocuments) {
+			continue
+		}
+		if err != nil {
+			return 0, err
+		}
+		users = append(users, user)
+	}
+	// Record the user id on dashboards they own before the account is gone.
+	// A later account that reuses the username then does not inherit them.
+	// If this fails the account is still there and can be deleted again.
+	for _, user := range users {
+		if err := u.syncDashboardUser(user.ID, user.Username, "", true); err != nil {
+			return 0, err
+		}
+	}
 	filters := []storageTY.Filter{{Key: types.KeyID, Operator: storageTY.OperatorIn, Value: IDs}}
 	n, err := u.storage.Delete(types.EntityUser, filters)
 	if err != nil {
@@ -288,6 +319,20 @@ func (u *UserAPI) Import(data interface{}) error {
 		input.Policies = []string{}
 	}
 
+	existing, lookupErr := u.GetByID(input.ID)
+	if lookupErr != nil && !errors.Is(lookupErr, storageTY.ErrNoDocuments) {
+		return lookupErr
+	}
+	if lookupErr == nil {
+		oldName := strings.TrimSpace(existing.Username)
+		newName := strings.TrimSpace(input.Username)
+		if oldName != "" && newName != "" && oldName != newName {
+			if err := u.syncDashboardUser(input.ID, oldName, newName, false); err != nil {
+				return err
+			}
+		}
+	}
+
 	filters := []storageTY.Filter{
 		{Key: types.KeyID, Value: input.ID},
 	}
@@ -300,4 +345,30 @@ func (u *UserAPI) Import(data interface{}) error {
 
 func (u *UserAPI) GetEntityInterface() interface{} {
 	return userTY.User{}
+}
+
+// syncDashboardUser rewrites dashboard ownership after a username change, or
+// detaches a user who is about to be deleted (drop).
+func (u *UserAPI) syncDashboardUser(userID, oldName, newName string, drop bool) error {
+	dashboards := make([]dashboardTY.Config, 0)
+	if _, err := u.storage.Find(types.EntityDashboard, &dashboards, nil, &storageTY.Pagination{Limit: -1}); err != nil {
+		return err
+	}
+	for i := range dashboards {
+		cfg := dashboards[i]
+		var changed bool
+		if drop {
+			changed = dashboardTY.DropUser(&cfg, userID, oldName)
+		} else {
+			changed = dashboardTY.RenameUser(&cfg, userID, oldName, newName)
+		}
+		if !changed {
+			continue
+		}
+		filters := []storageTY.Filter{{Key: types.KeyID, Value: cfg.ID}}
+		if err := u.storage.Upsert(types.EntityDashboard, &cfg, filters); err != nil {
+			return err
+		}
+	}
+	return nil
 }

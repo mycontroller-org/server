@@ -78,14 +78,13 @@ class ImageFromFieldPanel extends React.Component {
     const { field, rotation } = this.props.config
     const { wsData, history, authToken, dimensions } = this.props
 
-    let resourceData = {}
-
     const resourcesRaw = getValue(wsData, this.getWsKey(), {})
-    Object.keys(resourcesRaw).forEach((id) => {
-      if (field.id === id) {
-        resourceData = resourcesRaw[id]
-      }
-    })
+    // The quick id call omits a resource this user cannot read. Hide it
+    // instead of drawing an empty image from the widget config.
+    if (!field || !field.id || !resourcesRaw[field.id]) {
+      return null
+    }
+    const resourceData = resourcesRaw[field.id]
 
     const resourceValue = getValue(resourceData, "current.value", "")
     let imageElement = null

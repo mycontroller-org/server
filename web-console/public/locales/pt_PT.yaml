@@ -145,6 +145,10 @@ drop_down_position: Posição da lista pendente
 duration: Duração
 edit: Editar
 edit_dashboard_settings: Editar definições do Dashboard
+share_with: "Partilhar com"
+share_with_help: "Escreva um nome de utilizador. Sem lista. Escrita permite alterar o painel. Sem essa opção, só é possível ver."
+share_with_invalid: "Escreva cada nome de utilizador uma vez, sem espaços. Não use o seu."
+share_write: "Escrita"
 edit_widget_settings: Editar definições do widget
 email: E-mail
 enable: Ativar
