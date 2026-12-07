@@ -136,6 +136,81 @@ func TestStatementsDenyGatewayCascades(t *testing.T) {
 	}
 }
 
+// gateway:lab.west is a gateway id. It must not select node west of gateway lab.
+func TestDottedGatewayIdDoesNotCascade(t *testing.T) {
+	sts := []policyTY.Statement{
+		{
+			Effect:    policyTY.EffectAllow,
+			Actions:   []string{"get", "list", "action"},
+			Resources: []string{"gateway:lab.west", "gateway:lab.east"},
+		},
+	}
+	if !statementsAllow(sts, "get", "gateway:lab.west") {
+		t.Fatal("expected allow exact gateway id")
+	}
+	if statementsAllow(sts, "get", "gateway:lab") {
+		t.Fatal("dotted id must not allow gateway lab")
+	}
+	for _, res := range []string{
+		"node:lab.west",
+		"node:lab.east",
+		"source:lab.west.s",
+		"field:lab.west.s.f",
+		"metric:lab.west.s.f",
+		"node:lab.west.5",
+	} {
+		if statementsAllow(sts, "get", res) {
+			t.Errorf("gateway id must not cover %s", res)
+		}
+		if statementsAllow(sts, "action", res) {
+			t.Errorf("gateway action must not cover %s", res)
+		}
+	}
+
+	parent := []policyTY.Statement{
+		{
+			Effect:    policyTY.EffectAllow,
+			Actions:   []string{"get", "list"},
+			Resources: []string{"gateway:lab"},
+		},
+	}
+	for _, res := range []string{
+		"node:lab.1",
+		"source:lab.1.s",
+		"field:lab.1.s.f",
+		"metric:lab.1.s.f",
+	} {
+		if !statementsAllow(parent, "get", res) {
+			t.Errorf("gateway lab must cover %s", res)
+		}
+	}
+}
+
+// Deny of a dotted gateway id must not hide the node that shares that string.
+func TestDenyDottedGatewayIdDoesNotHideNode(t *testing.T) {
+	sts := []policyTY.Statement{
+		{
+			Effect:    policyTY.EffectAllow,
+			Actions:   []string{"*"},
+			Resources: []string{"*"},
+		},
+		{
+			Effect:    policyTY.EffectDeny,
+			Actions:   []string{"*"},
+			Resources: []string{"gateway:lab.west"},
+		},
+	}
+	if statementsAllow(sts, "get", "gateway:lab.west") {
+		t.Fatal("expected deny exact gateway id")
+	}
+	if !statementsAllow(sts, "get", "node:lab.west") {
+		t.Fatal("node lab.west must stay allowed")
+	}
+	if !statementsAllow(sts, "get", "field:lab.west.s.f") {
+		t.Fatal("field under that node must stay allowed")
+	}
+}
+
 // Allow cascades: Allow node:x grants field/source under x (device tree).
 func TestStatementsAllowCascadesToChildren(t *testing.T) {
 	sts := []policyTY.Statement{

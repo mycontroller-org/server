@@ -55,12 +55,15 @@ func MatchResource(pattern, resource string) bool {
 }
 
 // MatchResourceAllowCascade matches an Allow pattern against a resource.
-// Device-tree parent allows grant children under the same path:
+// A device-tree grant covers children of that same path, for the same actions,
+// only when the name is a real parent of its kind:
 //
 //	Allow node:gw.n     → field:gw.n.s.f, source:gw.n.s, metric:gw.n…
-//	Allow gateway:gw    → node/source/field/metric under gw
-//	Allow node:gw.*     → all sources/fields under that gateway
+//	Allow gateway:gw    → node/source/field/metric under gateway id gw
+//	Allow node:gw.*     → all sources/fields/metrics under that gateway
 //
+// gateway:lab.west is the gateway id "lab.west". It is not node west of
+// gateway lab, and it does not cover that node or its children.
 // Named parent Allow also permits the child list API (filters scope rows).
 // Kind-wide Allow on an ancestor (node / node:*) grants all of the child kind.
 func MatchResourceAllowCascade(pattern, resource string) bool {
@@ -104,10 +107,12 @@ func MatchResourceDenyCascade(pattern, resource string) bool {
 
 // matchDeviceTreeCascade: parent kind pattern covers child kind resource by path.
 // allowCollection: when true, named parent patterns match kind-only child resources (list).
+// The parent name must be a real path for its kind. A gateway id is one segment,
+// so gateway:lab.west does not cascade onto node:lab.west.
 func matchDeviceTreeCascade(pattern, resource string, allowCollection bool) bool {
 	pKind, pName := splitResource(pattern)
 	rKind, rName := splitResource(resource)
-	if !deviceTreeCascadesTo(pKind, rKind) {
+	if !structuralAncestor(pKind, pName, rKind) {
 		return false
 	}
 	if pName == "" || pName == "*" {
@@ -118,6 +123,74 @@ func matchDeviceTreeCascade(pattern, resource string, allowCollection bool) bool
 		return allowCollection
 	}
 	return nameCoveredByPattern(pName, rName)
+}
+
+// structuralAncestor reports whether patternKind/patternName may cascade onto
+// resourceKind. Same-kind matches are handled by the caller.
+func structuralAncestor(patternKind, patternName, resourceKind string) bool {
+	if !deviceTreeCascadesTo(patternKind, resourceKind) {
+		return false
+	}
+	return nameIsStructuralParent(patternKind, patternName)
+}
+
+// deviceTreeDepth is the number of dot-separated segments in a canonical name
+// for that kind. Gateway ids are one segment. node is gatewayId.nodeId.
+func deviceTreeDepth(kind string) (int, bool) {
+	switch kind {
+	case "gateway":
+		return 1, true
+	case "node":
+		return 2, true
+	case "source":
+		return 3, true
+	case "field", "metric":
+		return 4, true
+	default:
+		return 0, false
+	}
+}
+
+// nameIsStructuralParent reports whether name can be a parent path for kind.
+// Kind-wide names cascade. A wildcard cascades when its fixed prefix does not
+// run past that kind's own segment. An exact name cascades only when it has
+// exactly that many segments, so gateway:lab.west stays an exact gateway id.
+func nameIsStructuralParent(kind, name string) bool {
+	if name == "" || name == "*" {
+		return true
+	}
+	depth, ok := deviceTreeDepth(kind)
+	if !ok {
+		return false
+	}
+	if strings.Contains(name, "*") {
+		prefix, ok := wildcardPrefix(name)
+		if !ok {
+			return false
+		}
+		if prefix == "" {
+			return true
+		}
+		return nameSegmentCount(prefix) <= depth
+	}
+	return nameSegmentCount(name) == depth
+}
+
+func wildcardPrefix(name string) (string, bool) {
+	if strings.HasSuffix(name, ".*") {
+		return strings.TrimSuffix(name, ".*"), true
+	}
+	if strings.HasSuffix(name, "*") {
+		return strings.TrimSuffix(name, "*"), true
+	}
+	return "", false
+}
+
+func nameSegmentCount(name string) int {
+	if name == "" {
+		return 0
+	}
+	return len(strings.Split(name, "."))
 }
 
 // deviceTreeCascadesTo reports whether patternKind is a device-tree ancestor of resourceKind.

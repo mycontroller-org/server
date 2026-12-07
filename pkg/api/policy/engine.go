@@ -226,8 +226,9 @@ func (a *API) policiesAllowKind(policyIDs []string, action, kind string, require
 			}
 			k, n := splitResource(res)
 
-			// Parent device-tree kinds: Allow cascade / kind-wide Deny cascade
-			if k != kind && k != "*" && deviceTreeCascadesTo(k, kind) {
+			// Parent device-tree kinds: Allow cascade / kind-wide Deny cascade.
+			// gateway:lab.west is an exact gateway id, not a parent of node lab.west.
+			if structuralAncestor(k, n, kind) {
 				if effect == policyTY.EffectDeny && (n == "" || n == "*") {
 					denyAll = true
 				} else if effect == policyTY.EffectAllow && (!requireKindWide || n == "" || n == "*") {
@@ -430,8 +431,9 @@ func (a *API) ResourceNamesForList(subject Subject, kind string) (unrestricted b
 				}
 				k, name := splitResource(res)
 
-				// Ancestor kinds (gateway/node/source → field list, etc.)
-				if k != kind && k != "*" && deviceTreeCascadesTo(k, kind) {
+				// Ancestor kinds (gateway/node/source → field list, etc.).
+				// Only a real parent path is copied onto child rows.
+				if structuralAncestor(k, name, kind) {
 					if effect == policyTY.EffectDeny {
 						if name == "" || name == "*" {
 							denyAll = true
@@ -562,7 +564,7 @@ func tokenDenyPatternsForKind(resources []string, kind string) (denyAll bool, pa
 			return true, nil
 		}
 		k, name := splitResource(res)
-		if k != kind && k != "*" && !deviceTreeCascadesTo(k, kind) {
+		if k != kind && k != "*" && !structuralAncestor(k, name, kind) {
 			continue
 		}
 		if name == "" || name == "*" {
@@ -583,7 +585,7 @@ func tokenNamePatternsForKind(resources []string, kind string) (patterns []strin
 			return nil, true
 		}
 		k, name := splitResource(res)
-		if k != kind && k != "*" && !deviceTreeCascadesTo(k, kind) {
+		if k != kind && k != "*" && !structuralAncestor(k, name, kind) {
 			continue
 		}
 		if name == "" || name == "*" {
