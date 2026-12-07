@@ -28,6 +28,110 @@ func mockAPIWithPolicy(t *testing.T, userID string, p policyTY.Policy) *API {
 	return &API{cache: c}
 }
 
+func TestDottedGatewayIdDoesNotListChildNodes(t *testing.T) {
+	p := policyTY.Policy{
+		ID: "p1",
+		Statements: []policyTY.Statement{
+			{
+				Effect:    policyTY.EffectAllow,
+				Actions:   []string{"get", "list"},
+				Resources: []string{"gateway:lab.west"},
+			},
+		},
+	}
+	a := mockAPIWithPolicy(t, "u1", p)
+	sub := Subject{UserID: "u1"}
+
+	if err := a.Allowed(sub, "get", "gateway:lab.west"); err != nil {
+		t.Fatalf("gateway id: %v", err)
+	}
+	if err := a.Allowed(sub, "list", "node"); err == nil {
+		t.Fatal("listing nodes must be denied")
+	}
+	if err := a.Allowed(sub, "get", "node:lab.west"); err == nil {
+		t.Fatal("node lab.west must be denied")
+	}
+	if err := a.Allowed(sub, "get", "field:lab.west.s.f"); err == nil {
+		t.Fatal("field under that node must be denied")
+	}
+
+	_, patterns, err := a.ResourceNamesForList(sub, policyTY.ResourceGateway)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(patterns) != 1 || patterns[0] != "lab.west" {
+		t.Fatalf("gateway list patterns: %v", patterns)
+	}
+}
+
+// A dotted gateway id must not be copied into child list filters when the
+// list is already reachable through a kind-wide allow.
+func TestDottedGatewayIdDoesNotScopeChildLists(t *testing.T) {
+	wide := policyTY.Policy{
+		ID: "p1",
+		Statements: []policyTY.Statement{
+			{
+				Effect:    policyTY.EffectAllow,
+				Actions:   []string{"*"},
+				Resources: []string{"*"},
+			},
+			{
+				Effect:    policyTY.EffectDeny,
+				Actions:   []string{"*"},
+				Resources: []string{"gateway:lab.west"},
+			},
+		},
+	}
+	a := mockAPIWithPolicy(t, "u1", wide)
+	sub := Subject{UserID: "u1"}
+
+	for _, kind := range []string{
+		policyTY.ResourceNode,
+		policyTY.ResourceSource,
+		policyTY.ResourceField,
+		policyTY.ResourceMetric,
+	} {
+		unrestricted, patterns, err := a.ResourceNamesForList(sub, kind)
+		if err != nil {
+			t.Fatalf("list %s: %v", kind, err)
+		}
+		if !unrestricted || len(patterns) != 0 {
+			t.Fatalf("%s list must stay unrestricted, got unrestricted=%v patterns=%v", kind, unrestricted, patterns)
+		}
+	}
+	unrestricted, patterns, err := a.ResourceNamesForList(sub, policyTY.ResourceGateway)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if unrestricted || len(patterns) != 1 || patterns[0] != "!lab.west" {
+		t.Fatalf("gateway list patterns: unrestricted=%v %v", unrestricted, patterns)
+	}
+
+	named := policyTY.Policy{
+		ID: "p2",
+		Statements: []policyTY.Statement{
+			{
+				Effect:    policyTY.EffectAllow,
+				Actions:   []string{"list"},
+				Resources: []string{"node", "gateway:lab.west"},
+			},
+		},
+	}
+	b := mockAPIWithPolicy(t, "u2", named)
+	unrestricted, patterns, err = b.ResourceNamesForList(Subject{UserID: "u2"}, policyTY.ResourceNode)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !unrestricted {
+		t.Fatal("kind-wide node allow must leave the node list unrestricted")
+	}
+	for _, p := range patterns {
+		if p == "lab.west" || p == "!lab.west" {
+			t.Fatalf("dotted gateway id leaked into node patterns: %v", patterns)
+		}
+	}
+}
+
 func TestResourceNamesForList_DenyNodeExpandsToFieldExclude(t *testing.T) {
 	p := policyTY.Policy{
 		ID: "p1",
