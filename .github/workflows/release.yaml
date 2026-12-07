@@ -15,9 +15,9 @@ permissions:
   packages: write
 
 env:
-  GO_VERSION: "1.27.1"
+  GO_VERSION: "1.27.4"
   NODE_VERSION: "22"
-  YARN_VERSION: "4.18.0"
+  YARN_VERSION: "4.19.0"
 
 jobs:
   release:
