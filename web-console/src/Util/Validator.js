@@ -111,7 +111,13 @@ export const validate = (func, val, opts) => {
       return isLengthArray(val, opts)
 
     case "isURL":
-      return v.isURL(val, opts)
+      // Hostnames such as tcp://mosquitto:1883 have no public suffix.
+      // validator.js rejects those while require_tld stays at its default.
+      return v.isURL(val, {
+        require_tld: false,
+        allow_underscores: true,
+        ...(opts || {}),
+      })
 
     case "isBaudRate":
       return isBaudRate(val)
