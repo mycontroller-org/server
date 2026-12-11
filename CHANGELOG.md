@@ -45,6 +45,7 @@ Draft for **2.3.0** (`versions.txt`). Compared to [v2.2.0](https://github.com/my
 
 ### Fixed
 
+- Console URL fields accept a hostname with no public suffix, such as `tcp://mosquitto:1883`. MQTT broker, Ethernet server, ESPHome, Philips Hue, generic HTTP, and webhook URLs share this check.
 - In-memory filters match integer and float fields. Task conditions on a numeric property no longer fail closed.
 - 24-hour charts include the day on each point (`2nd 14:30`), so the latest reading is not drawn on yesterday's same clock time. Field metrics, dashboard charts, and spark lines share this format.
 - Dashboard utilization table with mixed resources honors the global **Hide Status Column** and **Hide Value Column** settings. A resource that turns off **Use Global** can still show its own columns.
