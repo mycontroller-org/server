@@ -317,6 +317,7 @@ is_static: நிலையான
 javascript: ஜாவாஸ்கிரிப்ட்
 json: JSON
 jwt_secret: JWT ரகசியம்
+keep_alive: "கீப் அலைவ்"
 keep_me_logged_in_30_days: 30 நாட்கள் உள்நுழைந்த நிலையில் வைத்திருக்கவும்
 key: விசை
 key_path: விசை பாதை
@@ -837,6 +838,7 @@ payload_off: பேலோடு OFF
 payload_on: பேலோடு ON
 payloads: பேலோடுகள்
 per_cpu_disabled: ஒவ்வொரு CPU-ம் முடக்கப்பட்டது
+ping_timeout: "பிங் காலமுடிவு"
 port: துறை
 port_name: துறை பெயர்
 post_run: பிந்தைய இயக்கம்
@@ -1021,6 +1023,7 @@ webhook: வெப்ஹுக்
 websocket_disconnected: வெப்சாக்கெட் துண்டிக்கப்பட்டது
 welcome_to_mycontroller: MyControllerக்கு வரவேற்கிறோம்
 width_px: அகலம் (px)
+write_timeout: "எழுதும் காலமுடிவு"
 y_axis: Y அச்சு
 y_axis_configuration: Y அச்சு அமைப்பு
 yaml: YAML

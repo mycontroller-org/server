@@ -317,6 +317,7 @@ is_static: 静态
 javascript: Javascript
 json: JSON
 jwt_secret: JWT Secret
+keep_alive: "保活"
 keep_me_logged_in_30_days: 保持登录 30 天。
 key: 键
 key_path: 键路径
@@ -837,6 +838,7 @@ payload_off: 载荷 OFF
 payload_on: 载荷 ON
 payloads: 载荷
 per_cpu_disabled: 每 CPU 已禁用
+ping_timeout: "Ping 超时"
 port: 端口
 port_name: 端口名称
 post_run: 运行后
@@ -1021,6 +1023,7 @@ webhook: Webhook
 websocket_disconnected: Websocket 已断开
 welcome_to_mycontroller: 欢迎使用 MyController
 width_px: 宽度 (px)
+write_timeout: "写入超时"
 y_axis: Y 轴
 y_axis_configuration: Y 轴配置
 yaml: YAML

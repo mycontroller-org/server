@@ -13,6 +13,7 @@ Draft for **2.3.0** (`versions.txt`). Compared to [v2.2.0](https://github.com/my
 
 ### Added
 
+- MQTT gateway clients accept `keepAlive`, `pingTimeout`, `writeTimeout`, and `connectTimeout` on `provider.protocol` (duration strings such as `60s`). Blank or invalid values use `60s`, `20s`, `10s`, and `30s`. Keepalive is whole seconds and at least `1s`. Ping timeout must be shorter than half the keepalive, and a zero write or connect timeout uses the default, so a slow path does not drop the connection. The MQTT handler client reads the same four fields.
 - Dashboards belong to the user who creates them. Dashboard settings has **Share with**: type a username (no user list) and tick **Write** if that person may change the dashboard. Without Write they can view it only. A shared user still only sees widgets whose fields and devices their own policy allows; other resources on that dashboard are left out.
 - Release archives for **macOS** (`darwin/amd64` Intel and `darwin/arm64` Apple Silicon).
 - **Created on** timestamp on all stored resources (gateway, node, source, field, firmware, dashboard, data repository, forward payload, schedule, task, handler, virtual device, virtual assistant, user, settings). New records get the current time. Existing records stay at the zero time (shown as empty / never). Policy and service account already had this field.

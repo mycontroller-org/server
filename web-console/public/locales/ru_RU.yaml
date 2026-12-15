@@ -317,6 +317,7 @@ is_static: Статический
 javascript: Javascript
 json: JSON
 jwt_secret: JWT Secret
+keep_alive: "Keep-alive"
 keep_me_logged_in_30_days: Оставить меня в системе на 30 дней.
 key: Ключ
 key_path: Путь к ключу
@@ -837,6 +838,7 @@ payload_off: Payload OFF
 payload_on: Payload ON
 payloads: Payloads
 per_cpu_disabled: По CPU отключено
+ping_timeout: "Тайм-аут ping"
 port: Порт
 port_name: Имя порта
 post_run: После выполнения
@@ -1021,6 +1023,7 @@ webhook: Webhook
 websocket_disconnected: Websocket отключён
 welcome_to_mycontroller: Добро пожаловать в MyController
 width_px: Ширина (px)
+write_timeout: "Тайм-аут записи"
 y_axis: Ось Y
 y_axis_configuration: Настройка оси Y
 yaml: YAML

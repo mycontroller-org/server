@@ -315,6 +315,7 @@ is_static: स्थिर
 javascript: जावास्क्रिप्ट
 json: JSON
 jwt_secret: JWT सीक्रेट
+keep_alive: "कीप अलाइव"
 keep_me_logged_in_30_days: 30 दिनों तक लॉग इन रखें।
 key: कुंजी
 key_path: कुंजी पथ
@@ -835,6 +836,7 @@ payload_off: पेलोड OFF
 payload_on: पेलोड ON
 payloads: पेलोड
 per_cpu_disabled: प्रत्येक CPU अक्षम
+ping_timeout: "पिंग समय समाप्ति"
 port: पोर्ट
 port_name: पोर्ट नाम
 post_run: पोस्ट रन
@@ -1017,6 +1019,7 @@ webhook: वेबहुक
 websocket_disconnected: वेबसॉकेट डिस्कनेक्ट हो गया
 welcome_to_mycontroller: MyController में आपका स्वागत है
 width_px: चौड़ाई (px)
+write_timeout: "लेखन समय समाप्ति"
 y_axis: Y अक्ष
 y_axis_configuration: Y अक्ष सेटिंग
 yaml: YAML

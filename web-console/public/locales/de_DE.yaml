@@ -317,6 +317,7 @@ is_static: Statisch
 javascript: Javascript
 json: JSON
 jwt_secret: JWT Secret
+keep_alive: "Keep-Alive"
 keep_me_logged_in_30_days: 30 Tage angemeldet bleiben.
 key: Schlüssel
 key_path: Schlüsselpfad
@@ -837,6 +838,7 @@ payload_off: Payload OFF
 payload_on: Payload ON
 payloads: Payloads
 per_cpu_disabled: Pro-CPU deaktiviert
+ping_timeout: "Ping-Zeitüberschreitung"
 port: Port
 port_name: Portname
 post_run: Nach der Ausführung
@@ -1021,6 +1023,7 @@ webhook: Webhook
 websocket_disconnected: Websocket getrennt
 welcome_to_mycontroller: Willkommen bei MyController
 width_px: Breite (px)
+write_timeout: "Schreibzeitüberschreitung"
 y_axis: Y-Achse
 y_axis_configuration: Y-Achsen-Konfiguration
 yaml: YAML

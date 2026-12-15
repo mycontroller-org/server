@@ -315,6 +315,7 @@ is_static: ಸ್ಥಿರ
 javascript: ಜಾವಾಸ್ಕ್ರಿಪ್ಟ್
 json: JSON
 jwt_secret: JWT ಸೀಕ್ರೆಟ್
+keep_alive: "ಕೀಪ್ ಅಲೈವ್"
 keep_me_logged_in_30_days: 30 ದಿನಗಳವರೆಗೆ ಲಾಗ್ ಇನ್ ಇರಿಸಿ.
 key: ಕೀ
 key_path: ಕೀ ಮಾರ್ಗ
@@ -835,6 +836,7 @@ payload_off: ಪೇಲೋಡ್ OFF
 payload_on: ಪೇಲೋಡ್ ON
 payloads: ಪೇಲೋಡ್‌ಗಳು
 per_cpu_disabled: ಪ್ರತಿ CPU ನಿಷ್ಕ್ರಿಯ
+ping_timeout: "ಪಿಂಗ್ ಟೈಮ್‌ಔಟ್"
 port: ಪೋರ್ಟ್
 port_name: ಪೋರ್ಟ್ ಹೆಸರು
 post_run: ಪೋಸ್ಟ್ ರನ್
@@ -1017,6 +1019,7 @@ webhook: ವೆಬ್‌ಹುಕ್
 websocket_disconnected: ವೆಬ್‌ಸಾಕೆಟ್ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ
 welcome_to_mycontroller: MyControllerಗೆ ಸುಸ್ವಾಗತ
 width_px: ಅಗಲ (px)
+write_timeout: "ಬರೆಯುವ ಟೈಮ್‌ಔಟ್"
 y_axis: Y ಅಕ್ಷ
 y_axis_configuration: Y ಅಕ್ಷ ಸೆಟ್ಟಿಂಗ್
 yaml: YAML

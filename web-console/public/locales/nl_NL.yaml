@@ -317,6 +317,7 @@ is_static: Statisch
 javascript: Javascript
 json: JSON
 jwt_secret: JWT Secret
+keep_alive: "Keep-alive"
 keep_me_logged_in_30_days: 30 dagen aangemeld blijven.
 key: Sleutel
 key_path: Sleutelpad
@@ -837,6 +838,7 @@ payload_off: Payload OFF
 payload_on: Payload ON
 payloads: Payloads
 per_cpu_disabled: Per CPU uitgeschakeld
+ping_timeout: "Pingtime-out"
 port: Poort
 port_name: Poortnaam
 post_run: Na uitvoering
@@ -1021,6 +1023,7 @@ webhook: Webhook
 websocket_disconnected: Websocket verbroken
 welcome_to_mycontroller: Welkom bij MyController
 width_px: Breedte (px)
+write_timeout: "Schrijftime-out"
 y_axis: Y-as
 y_axis_configuration: Configuratie van de Y-as
 yaml: YAML

@@ -33,6 +33,10 @@ type MqttConfig struct {
 	QoS            int
 	Insecure       bool
 	ReconnectDelay string
+	KeepAlive      string
+	PingTimeout    string
+	WriteTimeout   string
+	ConnectTimeout string
 }
 
 // MqttHandler struct
@@ -79,6 +83,22 @@ func New(ctx context.Context, handlerCfg *handlerTY.Config) (handlerTY.Plugin, e
 	opts.SetCleanSession(false)
 	opts.SetAutoReconnect(true)
 	opts.SetConnectRetryInterval(utils.ToDuration(config.ReconnectDelay, reconnectDelayDefault))
+	timeouts := utils.ResolveMqttClientTimeouts(config.KeepAlive, config.PingTimeout, config.WriteTimeout, config.ConnectTimeout)
+	namedLogger.Debug("mqtt timeout details",
+		zap.String("handlerId", handlerCfg.ID),
+		zap.String("keepAlive", config.KeepAlive),
+		zap.Duration("keepAliveDuration", timeouts.KeepAlive),
+		zap.String("pingTimeout", config.PingTimeout),
+		zap.Duration("pingTimeoutDuration", timeouts.PingTimeout),
+		zap.String("writeTimeout", config.WriteTimeout),
+		zap.Duration("writeTimeoutDuration", timeouts.WriteTimeout),
+		zap.String("connectTimeout", config.ConnectTimeout),
+		zap.Duration("connectTimeoutDuration", timeouts.ConnectTimeout),
+	)
+	opts.SetKeepAlive(timeouts.KeepAlive)
+	opts.SetPingTimeout(timeouts.PingTimeout)
+	opts.SetWriteTimeout(timeouts.WriteTimeout)
+	opts.SetConnectTimeout(timeouts.ConnectTimeout)
 	opts.SetOnConnectHandler(client.onConnectionHandler)
 	opts.SetConnectionLostHandler(client.onConnectionLostHandler)
 

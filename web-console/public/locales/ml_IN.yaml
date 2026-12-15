@@ -315,6 +315,7 @@ is_static: സ്റ്റാറ്റിക്
 javascript: ജാവാസ്ക്രിപ്റ്റ്
 json: JSON
 jwt_secret: JWT സീക്രട്ട്
+keep_alive: "കീപ്പ് അലൈവ്"
 keep_me_logged_in_30_days: 30 ദിവസം ലോഗിൻ ചെയ്ത് നിർത്തുക.
 key: കീ
 key_path: കീ പാത
@@ -835,6 +836,7 @@ payload_off: പേലോഡ് OFF
 payload_on: പേലോഡ് ON
 payloads: പേലോഡുകൾ
 per_cpu_disabled: ഓരോ CPU-ഉം പ്രവർത്തനരഹിതം
+ping_timeout: "പിങ് ടൈംഔട്ട്"
 port: പോർട്ട്
 port_name: പോർട്ട് നാമം
 post_run: പോസ്റ്റ് റൺ
@@ -1017,6 +1019,7 @@ webhook: വെബ്‌ഹുക്ക്
 websocket_disconnected: വെബ്‌സോക്കറ്റ് വിച്ഛേദിച്ചു
 welcome_to_mycontroller: MyController-ലേക്ക് സ്വാഗതം
 width_px: വീതി (px)
+write_timeout: "എഴുത്ത് ടൈംഔട്ട്"
 y_axis: Y അക്ഷം
 y_axis_configuration: Y അക്ഷ ക്രമീകരണം
 yaml: YAML

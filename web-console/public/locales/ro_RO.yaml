@@ -315,6 +315,7 @@ is_static: Static
 javascript: Javascript
 json: JSON
 jwt_secret: Secret JWT
+keep_alive: "Keep-alive"
 keep_me_logged_in_30_days: Păstrați-mă autentificat 30 de zile.
 key: Cheie
 key_path: Cale cheie
@@ -835,6 +836,7 @@ payload_off: Payload OFF
 payload_on: Payload ON
 payloads: Payload-uri
 per_cpu_disabled: Per CPU dezactivat
+ping_timeout: "Timeout ping"
 port: Port
 port_name: Nume port
 post_run: După rulare
@@ -1017,6 +1019,7 @@ webhook: Webhook
 websocket_disconnected: Websocket deconectat
 welcome_to_mycontroller: Bine ați venit la MyController
 width_px: Lățime (px)
+write_timeout: "Timeout de scriere"
 y_axis: Axa Y
 y_axis_configuration: Configurare axă Y
 yaml: YAML
