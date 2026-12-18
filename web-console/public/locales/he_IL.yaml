@@ -317,6 +317,7 @@ is_static: סטטי
 javascript: Javascript
 json: JSON
 jwt_secret: JWT Secret
+keep_alive: "שמירת חיבור"
 keep_me_logged_in_30_days: השאר אותי מחובר ל-30 יום.
 key: מפתח
 key_path: נתיב מפתח
@@ -374,6 +375,7 @@ minimum_value: ערך מינימלי
 minimum_width: רוחב מינימלי
 mixed_resources: משאבים מעורבים
 modified_on: שונה ב
+mqtt_timeouts: "זמנים קצובים של MQTT"
 name: שם
 name_key: מפתח שם
 never_expire: ללא תפוגה
@@ -837,6 +839,7 @@ payload_off: Payload OFF
 payload_on: Payload ON
 payloads: Payloads
 per_cpu_disabled: לכל CPU מושבת
+ping_timeout: "זמן קצוב לפינג"
 port: פורט
 port_name: שם פורט
 post_run: לאחר הרצה
@@ -1021,6 +1024,7 @@ webhook: Webhook
 websocket_disconnected: Websocket מנותק
 welcome_to_mycontroller: ברוכים הבאים ל-MyController
 width_px: רוחב (px)
+write_timeout: "זמן קצוב לכתיבה"
 y_axis: ציר Y
 y_axis_configuration: הגדרות ציר Y
 yaml: YAML

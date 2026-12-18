@@ -61,7 +61,7 @@ configuration: அமைப்பு
 configure_via: இதன் மூலம் அமை
 confirm_password: கடவுச்சொல்லை உறுதி செய்
 confirmation_message: உறுதி செய்தி
-connection_timeout: இணைப்பு காலாவதி நேரம்
+connection_timeout: இணைப்பு காலமுடிவு
 control_configuration: கட்டுப்பாட்டு அமைப்பு
 control_type: கட்டுப்பாட்டு வகை
 copied: நகலெடுக்கப்பட்டது
@@ -317,6 +317,7 @@ is_static: நிலையான
 javascript: ஜாவாஸ்கிரிப்ட்
 json: JSON
 jwt_secret: JWT ரகசியம்
+keep_alive: "கீப் அலைவ்"
 keep_me_logged_in_30_days: 30 நாட்கள் உள்நுழைந்த நிலையில் வைத்திருக்கவும்
 key: விசை
 key_path: விசை பாதை
@@ -374,6 +375,7 @@ minimum_value: குறைந்தபட்ச மதிப்பு
 minimum_width: குறைந்தபட்ச அகலம்
 mixed_resources: கலப்பு ரிசோர்ஸ்கள்
 modified_on: மாற்றிய தேதி
+mqtt_timeouts: "MQTT காலமுடிவுகள்"
 name: பெயர்
 name_key: பெயர் விசை
 never_expire: காலாவதியாகாது
@@ -837,6 +839,7 @@ payload_off: பேலோடு OFF
 payload_on: பேலோடு ON
 payloads: பேலோடுகள்
 per_cpu_disabled: ஒவ்வொரு CPU-ம் முடக்கப்பட்டது
+ping_timeout: "பிங் காலமுடிவு"
 port: துறை
 port_name: துறை பெயர்
 post_run: பிந்தைய இயக்கம்
@@ -1021,6 +1024,7 @@ webhook: வெப்ஹுக்
 websocket_disconnected: வெப்சாக்கெட் துண்டிக்கப்பட்டது
 welcome_to_mycontroller: MyControllerக்கு வரவேற்கிறோம்
 width_px: அகலம் (px)
+write_timeout: "எழுதும் காலமுடிவு"
 y_axis: Y அச்சு
 y_axis_configuration: Y அச்சு அமைப்பு
 yaml: YAML

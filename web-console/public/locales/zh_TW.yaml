@@ -317,6 +317,7 @@ is_static: 靜態
 javascript: Javascript
 json: JSON
 jwt_secret: JWT Secret
+keep_alive: "保持連線"
 keep_me_logged_in_30_days: 保持登入 30 天。
 key: 鍵
 key_path: 鍵路徑
@@ -374,6 +375,7 @@ minimum_value: 最小值
 minimum_width: 最小寬度
 mixed_resources: 混合資源
 modified_on: 修改於
+mqtt_timeouts: "MQTT 逾時"
 name: 名稱
 name_key: 名稱鍵
 never_expire: 永不過期
@@ -837,6 +839,7 @@ payload_off: Payload OFF
 payload_on: Payload ON
 payloads: Payload
 per_cpu_disabled: 每 CPU 已停用
+ping_timeout: "Ping 逾時"
 port: 連接埠
 port_name: 連接埠名稱
 post_run: 執行後
@@ -1021,6 +1024,7 @@ webhook: Webhook
 websocket_disconnected: Websocket 已中斷連線
 welcome_to_mycontroller: 歡迎使用 MyController
 width_px: 寬度 (px)
+write_timeout: "寫入逾時"
 y_axis: Y 軸
 y_axis_configuration: Y 軸設定
 yaml: YAML

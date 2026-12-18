@@ -315,6 +315,7 @@ is_static: Statique
 javascript: Javascript
 json: JSON
 jwt_secret: Secret JWT
+keep_alive: "Keep-alive"
 keep_me_logged_in_30_days: Rester connecté pendant 30 jours.
 key: Clé
 key_path: Chemin de la clé
@@ -372,6 +373,7 @@ minimum_value: Valeur minimale
 minimum_width: Largeur minimale
 mixed_resources: Ressources mixtes
 modified_on: Modifié le
+mqtt_timeouts: "Délais d'expiration MQTT"
 name: Nom
 name_key: Clé de nom
 never_expire: N'expire jamais
@@ -835,6 +837,7 @@ payload_off: Payload OFF
 payload_on: Payload ON
 payloads: Payloads
 per_cpu_disabled: Par CPU désactivé
+ping_timeout: "Délai d'expiration du ping"
 port: Port
 port_name: Nom du port
 post_run: Post-exécution
@@ -1017,6 +1020,7 @@ webhook: Webhook
 websocket_disconnected: Websocket déconnecté
 welcome_to_mycontroller: Bienvenue sur MyController
 width_px: Largeur (px)
+write_timeout: "Délai d'expiration d'écriture"
 y_axis: Axe Y
 y_axis_configuration: Configuration de l'axe Y
 yaml: YAML

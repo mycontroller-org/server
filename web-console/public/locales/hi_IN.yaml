@@ -61,7 +61,7 @@ configuration: सेटिंग
 configure_via: इसके माध्यम से सेट करें
 confirm_password: पासवर्ड की पुष्टि करें
 confirmation_message: पुष्टि संदेश
-connection_timeout: कनेक्शन समय सीमा
+connection_timeout: कनेक्शन समय समाप्ति
 control_configuration: नियंत्रण सेटिंग
 control_type: नियंत्रण प्रकार
 copied: कॉपी हो गया
@@ -315,6 +315,7 @@ is_static: स्थिर
 javascript: जावास्क्रिप्ट
 json: JSON
 jwt_secret: JWT सीक्रेट
+keep_alive: "कीप अलाइव"
 keep_me_logged_in_30_days: 30 दिनों तक लॉग इन रखें।
 key: कुंजी
 key_path: कुंजी पथ
@@ -372,6 +373,7 @@ minimum_value: न्यूनतम मान
 minimum_width: न्यूनतम चौड़ाई
 mixed_resources: मिश्रित रिसोर्स
 modified_on: संशोधित दिनांक
+mqtt_timeouts: "MQTT समय समाप्तियाँ"
 name: नाम
 name_key: नाम कुंजी
 never_expire: कभी समाप्त न हो
@@ -835,6 +837,7 @@ payload_off: पेलोड OFF
 payload_on: पेलोड ON
 payloads: पेलोड
 per_cpu_disabled: प्रत्येक CPU अक्षम
+ping_timeout: "पिंग समय समाप्ति"
 port: पोर्ट
 port_name: पोर्ट नाम
 post_run: पोस्ट रन
@@ -1017,6 +1020,7 @@ webhook: वेबहुक
 websocket_disconnected: वेबसॉकेट डिस्कनेक्ट हो गया
 welcome_to_mycontroller: MyController में आपका स्वागत है
 width_px: चौड़ाई (px)
+write_timeout: "लेखन समय समाप्ति"
 y_axis: Y अक्ष
 y_axis_configuration: Y अक्ष सेटिंग
 yaml: YAML

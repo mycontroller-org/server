@@ -352,6 +352,10 @@ const getMySensorsItems = (rootObject) => {
 // get protocol items
 // get protocol mqtt items
 const getProtocolMqttItems = (rootObject, providerType) => {
+  objectPath.set(rootObject, "provider.protocol.keepAlive", "60s", true)
+  objectPath.set(rootObject, "provider.protocol.pingTimeout", "20s", true)
+  objectPath.set(rootObject, "provider.protocol.writeTimeout", "10s", true)
+  objectPath.set(rootObject, "provider.protocol.connectTimeout", "30s", true)
   const items = [
     {
       label: "broker",
@@ -428,6 +432,42 @@ const getProtocolMqttItems = (rootObject, providerType) => {
       }
     )
   }
+
+  items.push(
+    {
+      label: "mqtt_timeouts",
+      fieldId: "!mqtt_timeouts",
+      fieldType: FieldType.Divider,
+    },
+    {
+      label: "keep_alive",
+      fieldId: "provider.protocol.keepAlive",
+      fieldType: FieldType.Text,
+      dataType: DataType.String,
+      value: "",
+    },
+    {
+      label: "ping_timeout",
+      fieldId: "provider.protocol.pingTimeout",
+      fieldType: FieldType.Text,
+      dataType: DataType.String,
+      value: "",
+    },
+    {
+      label: "write_timeout",
+      fieldId: "provider.protocol.writeTimeout",
+      fieldType: FieldType.Text,
+      dataType: DataType.String,
+      value: "",
+    },
+    {
+      label: "connection_timeout",
+      fieldId: "provider.protocol.connectTimeout",
+      fieldType: FieldType.Text,
+      dataType: DataType.String,
+      value: "",
+    }
+  )
 
   return items
 }

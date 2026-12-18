@@ -315,6 +315,7 @@ is_static: స్టాటిక్
 javascript: జావాస్క్రిప్ట్
 json: JSON
 jwt_secret: JWT సీక్రెట్
+keep_alive: "కీప్ అలైవ్"
 keep_me_logged_in_30_days: 30 రోజులు లాగిన్‌లో ఉంచు.
 key: కీ
 key_path: కీ మార్గం
@@ -372,6 +373,7 @@ minimum_value: కనిష్ట విలువ
 minimum_width: కనిష్ట వెడల్పు
 mixed_resources: మిశ్రమ రిసోర్స్‌లు
 modified_on: సవరించిన తేదీ
+mqtt_timeouts: "MQTT టైమ్‌అవుట్‌లు"
 name: పేరు
 name_key: పేరు కీ
 never_expire: గడువు ముగియదు
@@ -835,6 +837,7 @@ payload_off: పేలోడ్ OFF
 payload_on: పేలోడ్ ON
 payloads: పేలోడ్‌లు
 per_cpu_disabled: ప్రతి CPU నిలిపివేయబడింది
+ping_timeout: "పింగ్ టైమ్‌అవుట్"
 port: పోర్ట్
 port_name: పోర్ట్ పేరు
 post_run: పోస్ట్ రన్
@@ -1017,6 +1020,7 @@ webhook: వెబ్‌హుక్
 websocket_disconnected: వెబ్‌సాకెట్ డిస్‌కనెక్ట్ అయింది
 welcome_to_mycontroller: MyControllerకు స్వాగతం
 width_px: వెడల్పు (px)
+write_timeout: "రాత టైమ్‌అవుట్"
 y_axis: Y అక్షం
 y_axis_configuration: Y అక్షం సెట్టింగ్
 yaml: YAML

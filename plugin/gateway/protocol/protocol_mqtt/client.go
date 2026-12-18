@@ -39,6 +39,10 @@ type Config struct {
 	QoS              int
 	TransmitPreDelay string
 	Insecure         bool
+	KeepAlive        string
+	PingTimeout      string
+	WriteTimeout     string
+	ConnectTimeout   string
 }
 
 // Endpoint data
@@ -85,6 +89,22 @@ func New(logger *zap.Logger, gwCfg *gwTY.Config, protocol cmap.CustomMap, rxMsgF
 	opts.SetCleanSession(false)
 	opts.SetAutoReconnect(true)
 	opts.SetConnectRetryInterval(utils.ToDuration(gwCfg.ReconnectDelay, reconnectDelayDefault))
+	timeouts := utils.ResolveMqttClientTimeouts(cfg.KeepAlive, cfg.PingTimeout, cfg.WriteTimeout, cfg.ConnectTimeout)
+	namedLogger.Debug("mqtt timeout details",
+		zap.String("gatewayId", gwCfg.ID),
+		zap.String("keepAlive", cfg.KeepAlive),
+		zap.Duration("keepAliveDuration", timeouts.KeepAlive),
+		zap.String("pingTimeout", cfg.PingTimeout),
+		zap.Duration("pingTimeoutDuration", timeouts.PingTimeout),
+		zap.String("writeTimeout", cfg.WriteTimeout),
+		zap.Duration("writeTimeoutDuration", timeouts.WriteTimeout),
+		zap.String("connectTimeout", cfg.ConnectTimeout),
+		zap.Duration("connectTimeoutDuration", timeouts.ConnectTimeout),
+	)
+	opts.SetKeepAlive(timeouts.KeepAlive)
+	opts.SetPingTimeout(timeouts.PingTimeout)
+	opts.SetWriteTimeout(timeouts.WriteTimeout)
+	opts.SetConnectTimeout(timeouts.ConnectTimeout)
 	opts.SetOnConnectHandler(endpoint.onConnectionHandler)
 	opts.SetConnectionLostHandler(endpoint.onConnectionLostHandler)
 
