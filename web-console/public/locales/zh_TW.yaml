@@ -375,6 +375,7 @@ minimum_value: 最小值
 minimum_width: 最小寬度
 mixed_resources: 混合資源
 modified_on: 修改於
+mqtt_timeouts: "MQTT 逾時"
 name: 名稱
 name_key: 名稱鍵
 never_expire: 永不過期

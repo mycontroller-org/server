@@ -373,6 +373,7 @@ minimum_value: न्यूनतम मान
 minimum_width: न्यूनतम चौड़ाई
 mixed_resources: मिश्रित रिसोर्स
 modified_on: संशोधित दिनांक
+mqtt_timeouts: "MQTT समय समाप्ति"
 name: नाम
 name_key: नाम कुंजी
 never_expire: कभी समाप्त न हो

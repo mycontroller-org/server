@@ -375,6 +375,7 @@ minimum_value: 最小值
 minimum_width: 最小宽度
 mixed_resources: 混合资源
 modified_on: 修改于
+mqtt_timeouts: "MQTT 超时"
 name: 名称
 name_key: 名称键
 never_expire: 永不过期

@@ -375,6 +375,7 @@ minimum_value: Minimumwaarde
 minimum_width: Minimumbreedte
 mixed_resources: Gemengde resources
 modified_on: Gewijzigd op
+mqtt_timeouts: "MQTT-time-outs"
 name: Naam
 name_key: Naamsleutel
 never_expire: Verloopt nooit

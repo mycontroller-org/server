@@ -373,6 +373,7 @@ minimum_value: Valoare minimă
 minimum_width: Lățime minimă
 mixed_resources: Resurse mixte
 modified_on: Modificat la
+mqtt_timeouts: "Timeout-uri MQTT"
 name: Nume
 name_key: Cheie nume
 never_expire: Nu expiră niciodată

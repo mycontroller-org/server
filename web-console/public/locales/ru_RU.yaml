@@ -375,6 +375,7 @@ minimum_value: Минимальное значение
 minimum_width: Минимальная ширина
 mixed_resources: Смешанные ресурсы
 modified_on: Изменено
+mqtt_timeouts: "Тайм-ауты MQTT"
 name: Имя
 name_key: Ключ имени
 never_expire: Никогда не истекает

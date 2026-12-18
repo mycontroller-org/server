@@ -393,34 +393,6 @@ const getProtocolMqttItems = (rootObject, providerType) => {
       value: "",
     },
     {
-      label: "keep_alive",
-      fieldId: "provider.protocol.keepAlive",
-      fieldType: FieldType.Text,
-      dataType: DataType.String,
-      value: "",
-    },
-    {
-      label: "ping_timeout",
-      fieldId: "provider.protocol.pingTimeout",
-      fieldType: FieldType.Text,
-      dataType: DataType.String,
-      value: "",
-    },
-    {
-      label: "write_timeout",
-      fieldId: "provider.protocol.writeTimeout",
-      fieldType: FieldType.Text,
-      dataType: DataType.String,
-      value: "",
-    },
-    {
-      label: "connection_timeout",
-      fieldId: "provider.protocol.connectTimeout",
-      fieldType: FieldType.Text,
-      dataType: DataType.String,
-      value: "",
-    },
-    {
       label: "subscribe",
       fieldId: "provider.protocol.subscribe",
       isRequired: true,
@@ -460,6 +432,42 @@ const getProtocolMqttItems = (rootObject, providerType) => {
       }
     )
   }
+
+  items.push(
+    {
+      label: "mqtt_timeouts",
+      fieldId: "!mqtt_timeouts",
+      fieldType: FieldType.Divider,
+    },
+    {
+      label: "keep_alive",
+      fieldId: "provider.protocol.keepAlive",
+      fieldType: FieldType.Text,
+      dataType: DataType.String,
+      value: "",
+    },
+    {
+      label: "ping_timeout",
+      fieldId: "provider.protocol.pingTimeout",
+      fieldType: FieldType.Text,
+      dataType: DataType.String,
+      value: "",
+    },
+    {
+      label: "write_timeout",
+      fieldId: "provider.protocol.writeTimeout",
+      fieldType: FieldType.Text,
+      dataType: DataType.String,
+      value: "",
+    },
+    {
+      label: "connection_timeout",
+      fieldId: "provider.protocol.connectTimeout",
+      fieldType: FieldType.Text,
+      dataType: DataType.String,
+      value: "",
+    }
+  )
 
   return items
 }

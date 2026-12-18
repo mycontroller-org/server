@@ -373,6 +373,7 @@ minimum_value: Minimum Value
 minimum_width: Minimum Width
 mixed_resources: Mixed Resources
 modified_on: Modified On
+mqtt_timeouts: "MQTT Timeouts"
 name: Name
 name_key: Name Key
 never_expire: Never Expire

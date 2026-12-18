@@ -373,6 +373,7 @@ minimum_value: കുറഞ്ഞ മൂല്യം
 minimum_width: കുറഞ്ഞ വീതി
 mixed_resources: മിശ്രിത റിസോഴ്‌സുകൾ
 modified_on: മാറ്റിയ തീയതി
+mqtt_timeouts: "MQTT ടൈംഔട്ടുകൾ"
 name: പേര്
 name_key: പേര് കീ
 never_expire: കാലഹരണപ്പെടില്ല

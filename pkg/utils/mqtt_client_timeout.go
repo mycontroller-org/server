@@ -13,6 +13,10 @@ const (
 	MqttWriteTimeoutDefault = 10 * time.Second
 	// MqttConnectTimeoutDefault is how long the first connection attempt may take.
 	MqttConnectTimeoutDefault = 30 * time.Second
+	// mqttKeepAliveMax is the largest keepalive the CONNECT packet can carry. The field is uint16 seconds.
+	mqttKeepAliveMax = 65535 * time.Second
+	// mqttPingPoll is how often the client checks the keepalive once it is above 10s.
+	mqttPingPoll = 5 * time.Second
 )
 
 // MqttClientTimeouts are the durations passed to the MQTT client.
@@ -24,23 +28,30 @@ type MqttClientTimeouts struct {
 }
 
 // ResolveMqttClientTimeouts turns MQTT client timeout strings into durations.
-// Blank or unparseable values use the defaults. Keepalive is whole seconds and at least one
-// second, because the client stores it in seconds and zero is rejected by the broker.
-// Ping timeout must be greater than zero and shorter than half the keepalive, so the client
-// gives up before the broker closes the socket. A write or connect timeout of zero is replaced
-// with the default, because zero turns the write deadline off.
+// Blank or unparseable values use the defaults. Keepalive is whole seconds, at least one second,
+// and at most 65535 seconds. Ping timeout must be greater than zero and no later than one keepalive
+// check before half the keepalive when the keepalive is above 10s, so the client notices before the
+// broker closes the socket. A write or connect timeout of zero is replaced with the default, because
+// zero turns the write deadline off.
 func ResolveMqttClientTimeouts(keepAlive, pingTimeout, writeTimeout, connectTimeout string) MqttClientTimeouts {
 	resolvedKeepAlive := ToDuration(keepAlive, MqttKeepAliveDefault).Truncate(time.Second)
 	if resolvedKeepAlive < time.Second {
 		resolvedKeepAlive = MqttKeepAliveDefault
+	} else if resolvedKeepAlive > mqttKeepAliveMax {
+		resolvedKeepAlive = mqttKeepAliveMax
 	}
 
-	halfKeepAlive := resolvedKeepAlive / 2
+	maxPing := resolvedKeepAlive / 2
+	if resolvedKeepAlive > 10*time.Second {
+		if under := maxPing - mqttPingPoll; under > 0 {
+			maxPing = under
+		}
+	}
 	resolvedPing := ToDuration(pingTimeout, MqttPingTimeoutDefault)
-	if resolvedPing <= 0 || resolvedPing >= halfKeepAlive {
+	if resolvedPing <= 0 || resolvedPing > maxPing {
 		resolvedPing = MqttPingTimeoutDefault
-		if resolvedPing >= halfKeepAlive {
-			resolvedPing = halfKeepAlive
+		if resolvedPing > maxPing {
+			resolvedPing = maxPing
 		}
 	}
 

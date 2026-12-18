@@ -373,6 +373,7 @@ minimum_value: కనిష్ట విలువ
 minimum_width: కనిష్ట వెడల్పు
 mixed_resources: మిశ్రమ రిసోర్స్‌లు
 modified_on: సవరించిన తేదీ
+mqtt_timeouts: "MQTT టైమ్‌అవుట్‌లు"
 name: పేరు
 name_key: పేరు కీ
 never_expire: గడువు ముగియదు

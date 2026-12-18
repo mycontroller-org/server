@@ -375,6 +375,7 @@ minimum_value: குறைந்தபட்ச மதிப்பு
 minimum_width: குறைந்தபட்ச அகலம்
 mixed_resources: கலப்பு ரிசோர்ஸ்கள்
 modified_on: மாற்றிய தேதி
+mqtt_timeouts: "MQTT காலமுடிவுகள்"
 name: பெயர்
 name_key: பெயர் விசை
 never_expire: காலாவதியாகாது

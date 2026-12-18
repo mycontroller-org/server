@@ -496,7 +496,7 @@ Any field on the server type can be set in the file. Common ones:
 | `enabled` | `true` / `false` |
 | `reconnectDelay` | Duration string, for example `15s` |
 | `queueFailedMessage` | `true` / `false` |
-| `provider` | Provider map (`type`, `protocol`, …). An MQTT protocol accepts `keepAlive`, `pingTimeout`, `writeTimeout`, and `connectTimeout` (duration strings). Blank values use `60s`, `20s`, `10s`, and `30s`. |
+| `provider` | Provider map (`type`, `protocol`, …). An MQTT protocol accepts `keepAlive`, `pingTimeout`, `writeTimeout`, and `connectTimeout` (duration strings). Blank values use `60s`, `20s`, `10s`, and `30s`. `keepAlive` is capped at `65535s`. |
 | `messageLogger` | Logger map |
 | `labels` | String map |
 | `others` | Free-form map |
