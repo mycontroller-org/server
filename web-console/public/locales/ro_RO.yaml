@@ -837,7 +837,7 @@ payload_off: Payload OFF
 payload_on: Payload ON
 payloads: Payload-uri
 per_cpu_disabled: Per CPU dezactivat
-ping_timeout: "Timeout ping"
+ping_timeout: "Timeout de ping"
 port: Port
 port_name: Nume port
 post_run: După rulare

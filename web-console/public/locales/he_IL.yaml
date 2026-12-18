@@ -375,7 +375,7 @@ minimum_value: ערך מינימלי
 minimum_width: רוחב מינימלי
 mixed_resources: משאבים מעורבים
 modified_on: שונה ב
-mqtt_timeouts: "זמני קצוב MQTT"
+mqtt_timeouts: "זמנים קצובים של MQTT"
 name: שם
 name_key: מפתח שם
 never_expire: ללא תפוגה

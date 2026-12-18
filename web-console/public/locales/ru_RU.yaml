@@ -839,7 +839,7 @@ payload_off: Payload OFF
 payload_on: Payload ON
 payloads: Payloads
 per_cpu_disabled: По CPU отключено
-ping_timeout: "Тайм-аут ping"
+ping_timeout: "Тайм-аут пинга"
 port: Порт
 port_name: Имя порта
 post_run: После выполнения

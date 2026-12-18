@@ -315,7 +315,7 @@ is_static: Es estático
 javascript: Javascript
 json: JSON
 jwt_secret: Secreto JWT
-keep_alive: "Keep Alive"
+keep_alive: "Keep-alive"
 keep_me_logged_in_30_days: Mantener la sesión iniciada durante 30 días.
 key: Clave
 key_path: Ruta de la clave

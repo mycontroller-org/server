@@ -61,7 +61,7 @@ configuration: அமைப்பு
 configure_via: இதன் மூலம் அமை
 confirm_password: கடவுச்சொல்லை உறுதி செய்
 confirmation_message: உறுதி செய்தி
-connection_timeout: இணைப்பு காலாவதி நேரம்
+connection_timeout: இணைப்பு காலமுடிவு
 control_configuration: கட்டுப்பாட்டு அமைப்பு
 control_type: கட்டுப்பாட்டு வகை
 copied: நகலெடுக்கப்பட்டது
